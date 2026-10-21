@@ -1,98 +1,44 @@
-# Quickstart
+# 接入入口
 
-## 适用范围
-
-- 接入前准备
-- 鉴权头
-- Base URL 选择
-- 通用错误排查
-
-## 鉴权
-
-所有接口统一使用：
+## 鉴权与 Base URL
 
 ```http
 Authorization: Bearer <API_KEY>
+Content-Type: application/json
 ```
 
-## Base URL
+GET 请求只需鉴权头。
 
-```text
-主站 Base URL: https://api.xinbao-ai.com
-异步生图专用 Base URL: https://async.xinbao-ai.com
-主站同步生图 Base URL: https://api.xinbaoai.com
-```
+| 名称 | Base URL | 用途 |
+| --- | --- | --- |
+| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频、图片工具、PSD 分层 |
+| `ASYNC_BASE` | `https://async.xinbao-ai.com` | 异步生图与图片任务查询 |
 
-`https://api.xinbaoai.com` 只命名为同步生图入口，不是异步生图入口。
-生图默认优先建议走 `https://async.xinbao-ai.com` 异步任务流，避免网络差、耗时长或长连接中断导致失败；
-只有用户明确要求同步返回，或业务场景必须同步等待结果时，才走同步生图入口。
-异步轮询和取结果优先使用提交响应中的 `polling_url`、`content_url`，避免客户端手写猜测域名。
+## 端点
 
-## 端点速查
+| 能力 | Base | 方法与路径 |
+| --- | --- | --- |
+| 多模态聊天 | `MAIN_BASE` | `POST /v1/chat/completions` |
+| Gemini 异步生图 | `ASYNC_BASE` | `POST /v1beta/models/{model}:generateContent` |
+| GPT Image、Seedream 异步生图 | `ASYNC_BASE` | `POST /v1/images/generations` |
+| 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
+| 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
+| 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |
+| 视频、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
+| 视频、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
 
-- 多模态聊天：
-  `POST https://api.xinbao-ai.com/v1/chat/completions`
-- 主站同步生图：
-  `POST https://api.xinbao-ai.com/v1beta/models/{model}:generateContent`
-- Gemini 异步生图提交：
-  `POST https://async.xinbao-ai.com/v1beta/models/{model}:generateContent`
-- GPT Image / OpenAI 风格异步生图提交：
-  `POST https://async.xinbao-ai.com/v1/images/generations`
-- 异步生图状态：
-  `GET https://async.xinbao-ai.com/v1/tasks/{id}`
-- 异步生图批量状态：
-  `POST https://async.xinbao-ai.com/v1/tasks/batch-get`
-- 异步生图结果跳转：
-  `GET https://async.xinbao-ai.com/v1/tasks/{id}/content`
-- 标准视频任务：
-  `POST https://api.xinbao-ai.com/v1/videos`
-- 视频轮询：
-  `GET https://api.xinbao-ai.com/v1/videos/{id}`
+异步生图与视频参考素材使用公网 HTTP(S) URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
 
-## 异步生图轮询建议
+## 错误处理
 
-- 常见生图耗时约 `60s` 到 `300s`
-- 推荐客户端在提交后先等待约 `50s` 再开始第一次轮询
-- 后续默认固定每 `10s` 轮询一次
-- 单任务可用 `GET /v1/tasks/{id}`
-- 多个进行中任务建议改用 `POST /v1/tasks/batch-get`
-- 当前常见的服务端建议值为 `Retry-After = 10`、`next_poll_after_ms = 10000`
-- 如果服务端返回更大的 `Retry-After / next_poll_after_ms`，优先遵守更大的值
-- 如果进行中任务超过 `100` 个，请拆成多个 batch，并放在同一个轮询周期里发出
+| 响应 | 处理 |
+| --- | --- |
+| `400` | 读取错误详情，核对模型、字段类型、参数及素材 |
+| `401/403` | 核对 Key、Bearer 格式与权限 |
+| `404` / `invalid_model` | 核对模型 ID、端点及账号可用性 |
+| `429` | 按 `Retry-After` 退避 |
+| 生图 `/content` 返回 `409 task_not_ready` | 继续查询原任务 |
+| 任务 `failed` | 读取 `error.code`、`error.message`，结束该任务轮询 |
+| 提交后断连或任务 `uncertain` | 核对远端任务后再决定是否重新提交 |
 
-## GPT Image 异步接入提醒
-
-- `gpt-image` / `gpt image2` 走：
-  `POST https://async.xinbao-ai.com/v1/images/generations`
-- `gpt-image-2-oai` 也走同一个端点，与 `gpt-image-2`
-  共用同一套异步任务流
-- 不要误套 Gemini 的 `contents + generationConfig` 请求体
-- 客户端提交时统一传 `image` 数组
-- 参考图建议 `6` 张以内；上游可能存在数量限制
-- 客户端侧只传 `response_format = url`
-- 如果是 `gpt-image-2-oai`，可额外传 `quality`、`size`
-
-## 当前文档覆盖范围
-
-- 多模态聊天
-- 同步生图
-- Gemini 异步生图任务
-- GPT Image / OpenAI 风格异步生图任务
-- `Sora` / `Veo` / `即梦 / 豆包` 视频
-- `ComfyUI` 特殊工作流
-
-`Grok` 当前未提供独立页；若用户问到，先按统一视频任务流兼容说明，再以实时返回为准。
-
-## 常见错误
-
-- `401/403`：`API Key` 无效或未按 `Bearer` 格式传递
-- `404`：接口路径或模型名不正确
-- `400`：请求体结构错误、字段位置错误或输入格式不合法
-- 异步生图 `409`：任务未完成，继续按 `Retry-After / next_poll_after_ms` 轮询
-- 异步生图 `429`：单任务或同一批次轮询过快
-- 异步任务 `failed/upstream_timeout`：任务已成功创建，但上游执行超时
-- 视频任务长时间处理中：先检查轮询间隔和输入 URL 是否可公网访问
-
-## 当前验证状态
-
-实时验证状态见 `verification-status.md`。
+已取得任务 ID 后通过查询恢复进度。等待超时不表示远端取消；创建请求结果不确定时，自动重发可能创建重复任务。

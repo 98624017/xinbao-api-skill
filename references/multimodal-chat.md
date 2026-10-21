@@ -1,78 +1,71 @@
-# Multimodal Chat
+# 多模态聊天
 
-## 端点
+使用 [quickstart.md](quickstart.md) 的 `MAIN_BASE`：
 
 ```text
 POST /v1/chat/completions
 ```
 
-## 用途
+## 模型与字段
 
-用于 OpenAI Chat Completions 兼容的多模态聊天场景，典型输入是：
+常用模型：`gemini-3-flash-c`、`gemini-3-pro-preview-c`；视频理解使用 `spft`。
 
-- 文本
-- 图片 URL
-- `data:image/...;base64,...`
+| 字段 | 用法 |
+| --- | --- |
+| `model` | 精确模型 ID |
+| `messages` | 消息数组，支持 `system`、`user` 等角色 |
+| `messages[].content` | 文本或多模态 parts 数组 |
+| `stream` | `true` 使用 SSE，`false` 返回完整 JSON |
+| `max_tokens` | 输出 token 上限；`spft` 省略整个字段 |
+| `temperature` | 按任务需要传入 |
+| `response_format` | 需要结构化输出时传 `json_schema` 等模型支持的格式 |
 
-## 请求字段
-
-- `model`
-- `messages`
-- `messages[].content[]`
-- `max_tokens`
-- `temperature`
-- `seed`
-
-## 示例
+## 图片理解
 
 ```json
 {
-  "model": "gemini-3-pro-preview-c",
+  "model": "gemini-3-flash-c",
+  "stream": true,
   "messages": [
     {
       "role": "user",
       "content": [
-        { "type": "text", "text": "请描述这张图。" },
-        {
-          "type": "image_url",
-          "image_url": {
-            "url": "data:image/jpeg;base64,<BASE64_IMAGE>"
-          }
-        }
+        { "type": "text", "text": "描述这张商品图的结构与材质。" },
+        { "type": "image_url", "image_url": { "url": "https://example.com/product.png" } }
       ]
     }
   ],
-  "max_tokens": 1024,
-  "temperature": 0.7
+  "max_tokens": 1024
 }
 ```
 
-## 返回解析
+模型支持 data URL 时，`image_url.url` 也可使用完整的 `data:image/...;base64,...`。
 
-优先读取：
+## spft 视频理解
 
-```text
-choices[0].message.content
+该接口的兼容格式将视频 data URL 放入 `image_url.url`，并省略 `max_tokens`：
+
+```json
+{
+  "model": "spft",
+  "stream": true,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "image_url", "image_url": { "url": "data:video/mp4;base64,<BASE64_VIDEO>" } },
+        { "type": "text", "text": "按镜头描述这段视频。" }
+      ]
+    }
+  ]
+}
 ```
 
-兼容处理：
+将 `<BASE64_VIDEO>` 替换为实际视频的 base64。
 
-- 如果是字符串，直接当最终文本
-- 如果是数组，拼接其中 `type=text` 的 `text`
+## 结果解析
 
-## 2026-03-21 实测提示
-
-对 `POST /v1/chat/completions` 做最小真实请求时：
-
-- 请求模型：`gemini-3-pro-preview-c`
-- HTTP：`200`
-- `choices[0].message.content = "OK"`
-- 响应 `model = "gpt-5.2-2025-12-11"`
-
-因此，接入侧不要假设响应里的 `model` 一定等于请求时传入的模型名。
-
-## 常见坑
-
-- 把 `content` 写成对象而不是数组
-- base64 图片未带 `data:image/...;base64,` 前缀
-- 图片数量超出调用方支持范围
+- SSE：逐条解析 `data:` JSON，拼接 `choices[*].delta.content`，收到 `[DONE]` 后结束；中途断流应报告结果不完整。
+- 完整 JSON：读取 `choices[0].message.content`。
+- content 为字符串时直接使用；为数组时只拼接 `type: "text"` 的 `text`。
+- 结构化输出再按目标 schema 校验。响应 `model` 可能是渠道映射后的 ID，与请求值不同。
