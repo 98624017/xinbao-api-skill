@@ -1,21 +1,57 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${XINBAO_API_KEY:?Set XINBAO_API_KEY first}"
-
 MAIN_BASE="${MAIN_BASE:-https://api.xinbao-ai.com}"
 ASYNC_BASE="${ASYNC_BASE:-https://async.xinbao-ai.com}"
+
+usage() {
+  cat <<'EOF'
+Usage: XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh <command> [args]
+
+Commands:
+  chat
+  async-image-submit
+  async-gpt-image-submit
+  async-gpt-image-oai-submit
+  async-sunburst-image-submit
+  async-seedream-submit
+  async-seedream-pro-submit
+  async-image-poll <task_id>
+  async-image-batch-get <task_id> [task_id ...]  (1–100 IDs; requires jq)
+  seedance-video
+  sd-video
+  minimax-video
+  wan-video
+  omni-video
+  video-poll <task_id>
+  comfyui
+
+Environment: MAIN_BASE, ASYNC_BASE override the original API addresses.
+Replace the example.com reference image in comfyui with a public image URL.
+EOF
+}
+
+case "${1:---help}" in
+  -h|--help) usage; exit 0 ;;
+  chat|async-image-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
+  async-sunburst-image-submit|async-seedream-submit|async-seedream-pro-submit|\
+  async-image-poll|async-image-batch-get|seedance-video|sd-video|minimax-video|\
+  wan-video|omni-video|video-poll|comfyui) ;;
+  *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+esac
+
+: "${XINBAO_API_KEY:?Set XINBAO_API_KEY first}"
 
 auth_header() {
   printf 'Authorization: Bearer %s' "$XINBAO_API_KEY"
 }
 
 chat_completion() {
-  curl -sS "${MAIN_BASE}/v1/chat/completions" \
+  curl -sS -N "${MAIN_BASE}/v1/chat/completions" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "gemini-3-pro-preview-c",
+      "model": "gemini-3-flash-c",
       "messages": [
         {
           "role": "user",
@@ -25,31 +61,13 @@ chat_completion() {
         }
       ],
       "max_tokens": 16,
-      "temperature": 0.1
-    }'
-}
-
-sync_image_generate() {
-  curl -sS "${MAIN_BASE}/v1beta/models/gemini-3-pro-image-preview:generateContent" \
-    -H "$(auth_header)" \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "contents": [
-        {
-          "role": "user",
-          "parts": [
-            { "text": "生成一张简洁的产品海报，背景干净，光线自然。" }
-          ]
-        }
-      ],
-      "generationConfig": {
-        "responseModalities": ["IMAGE"]
-      }
+      "temperature": 0.1,
+      "stream": true
     }'
 }
 
 async_image_submit() {
-  curl -sS "${ASYNC_BASE}/v1beta/models/gemini-3-pro-image-preview:generateContent" \
+  curl -sS "${ASYNC_BASE}/v1beta/models/gemini-3-pro-image-preview-vip:generateContent" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
@@ -64,7 +82,9 @@ async_image_submit() {
       "generationConfig": {
         "responseModalities": ["IMAGE"],
         "imageConfig": {
-          "output": "url"
+          "output": "url",
+          "aspectRatio": "1:1",
+          "imageSize": "2K"
         }
       }
     }'
@@ -75,13 +95,9 @@ async_gpt_image_submit() {
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "gpt-image-2",
-      "prompt": "生成一张黄色香蕉产品图，白底，简洁棚拍风格。",
-      "image": [
-        "https://placehold.co/600x400/png"
-      ],
-      "size": "1536x1024",
-      "quality": "high",
+      "model": "gpt-image-2.5-flare",
+      "prompt": "创建图片,一张黄色香蕉产品图，白底，简洁棚拍风格。",
+      "size": "2048x1152",
       "response_format": "url"
     }'
 }
@@ -92,13 +108,52 @@ async_gpt_image_oai_submit() {
     -H 'Content-Type: application/json' \
     -d '{
       "model": "gpt-image-2-oai",
-      "prompt": "创建图片，图中鞋子的专业商业拍摄，背景干净，材质细节清晰。",
+      "prompt": "创建图片,一双鞋子的专业商业拍摄，背景干净，材质细节清晰。",
       "quality": "medium",
       "response_format": "url",
+      "size": "2048x1152"
+    }'
+}
+
+async_sunburst_image_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "gpt-image-2.5-sunburst-max-oai",
+      "prompt": "创建图片,一张精致的腕表广告，金属细节清晰，光线自然。",
+      "quality": "xhigh",
       "size": "2048x1152",
-      "image": [
-        "https://img.cdn1.vip/i/69a3fd7a9d39a_1772354938.webp"
-      ]
+      "response_format": "url"
+    }'
+}
+
+async_seedream_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "doubao-seedream-5-0",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
+      "size": "2k",
+      "n": 1,
+      "watermark": false,
+      "response_format": "url"
+    }'
+}
+
+async_seedream_pro_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "seedream-5-pro",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
+      "size": "2K",
+      "aspect_ratio": "1:1",
+      "n": 1,
+      "watermark": false,
+      "response_format": "url"
     }'
 }
 
@@ -109,22 +164,13 @@ async_image_poll() {
 }
 
 async_image_batch_get() {
-  if [[ "$#" -lt 1 ]]; then
-    echo "usage: async_image_batch_get <task_id> [task_id ...]" >&2
-    return 1
+  if (( $# < 1 || $# > 100 )); then
+    echo "usage: async-image-batch-get <task_id> [task_id ...] (1–100 IDs)" >&2
+    return 2
   fi
 
-  local first=1
-  local payload='{"ids":['
-  local task_id
-  for task_id in "$@"; do
-    if [[ "${first}" -eq 0 ]]; then
-      payload+=','
-    fi
-    payload+="\"${task_id}\""
-    first=0
-  done
-  payload+=']}'
+  local payload
+  payload="$(jq -cn --args '{ids: $ARGS.positional}' -- "$@")"
 
   curl -sS "${ASYNC_BASE}/v1/tasks/batch-get" \
     -H "$(auth_header)" \
@@ -132,42 +178,72 @@ async_image_batch_get() {
     -d "${payload}"
 }
 
-sora_video_create() {
+seedance_video_create() {
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "sora_video2-portrait",
-      "prompt": "让这张图动起来：微风吹动、镜头轻微推近、整体自然稳定。",
-      "image": "https://example.com/reference.jpg"
-    }'
-}
-
-veo_video_create() {
-  curl -sS "${MAIN_BASE}/v1/videos" \
-    -H "$(auth_header)" \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "model": "veo_3_1",
-      "prompt": "生成一段 16:9 的产品短视频：镜头环绕、光线柔和、背景简洁，风格偏真实。",
-      "aspect_ratio": "16:9",
-      "images": [
-        "https://example.com/veo_ref_1.jpg",
-        "https://example.com/veo_ref_2.jpg",
-        "https://example.com/veo_ref_3.jpg"
+      "model": "seedance-2.0-fast-720p",
+      "prompt": "海边日出，镜头平稳向前推进，柔和的浪声。",
+      "duration": 10,
+      "ratio": "16:9",
+      "generate_audio": true,
+      "content": [
+        {"type": "text", "text": "海边日出，镜头平稳向前推进，柔和的浪声。"}
       ]
     }'
 }
 
-doubao_video_create() {
+sd_video_create() {
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "doubao-seedance-1-5-pro-251215",
-      "prompt": "生成一段产品广告短视频 -ratio=16:9 -resolution=720p -generate_audio=true -camera_fixed=false",
+      "model": "ty25-seedance-2.5-480p",
+      "prompt": "生成一段产品短视频：镜头环绕、光线柔和、背景简洁。",
+      "duration": 5,
+      "aspect_ratio": "9:16",
+      "resolution": "480p",
+      "audio": true
+    }'
+}
+
+minimax_video_create() {
+  curl -sS "${MAIN_BASE}/v1/videos" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "ty-minimaxh3",
+      "prompt": "清晨的森林，镜头缓慢穿过树木，阳光洒落。",
+      "duration": 6,
+      "aspect_ratio": "16:9",
+      "resolution": "2K"
+    }'
+}
+
+wan_video_create() {
+  curl -sS "${MAIN_BASE}/v1/videos" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "tyw3-wan3.0-1080p",
+      "prompt": "生成一段产品广告短视频，镜头缓慢环绕，配以自然环境音。",
+      "duration": 10,
+      "aspect_ratio": "16:9",
+      "resolution": "1080p",
+      "audio": true
+    }'
+}
+
+omni_video_create() {
+  curl -sS "${MAIN_BASE}/v1/videos" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "omni_flash",
+      "prompt": "海边日出，镜头平稳向前推进，暖色自然光。",
       "seconds": "8",
-      "input_reference": "[\"https://example.com/first.jpg\",\"https://example.com/last.jpg\"]"
+      "aspect_ratio": "9:16"
     }'
 }
 
@@ -184,18 +260,19 @@ comfyui_task_create() {
     -d '{
       "model": "gqfd",
       "prompt": ".",
+      "instanceType": "plus",
       "nodeInfoList": [
         {
           "nodeId": "308",
           "fieldName": "image",
-          "fieldValue": "https://o.uguu.se/tZuuEUzB.jpg",
+          "fieldValue": "https://example.com/reference.jpg",
           "description": "upload image"
         },
         {
           "nodeId": "306",
           "fieldName": "value",
           "fieldValue": "false",
-          "description": "enable 8k"
+          "description": "4K output"
         }
       ]
     }'
@@ -203,32 +280,19 @@ comfyui_task_create() {
 
 case "${1:-}" in
   chat) chat_completion ;;
-  sync-image) sync_image_generate ;;
   async-image-submit) async_image_submit ;;
   async-gpt-image-submit) async_gpt_image_submit ;;
   async-gpt-image-oai-submit) async_gpt_image_oai_submit ;;
+  async-sunburst-image-submit) async_sunburst_image_submit ;;
+  async-seedream-submit) async_seedream_submit ;;
+  async-seedream-pro-submit) async_seedream_pro_submit ;;
   async-image-poll) async_image_poll "${2:-}" ;;
   async-image-batch-get) shift; async_image_batch_get "$@" ;;
-  sora-video) sora_video_create ;;
-  veo-video) veo_video_create ;;
-  doubao-video) doubao_video_create ;;
+  seedance-video) seedance_video_create ;;
+  sd-video) sd_video_create ;;
+  minimax-video) minimax_video_create ;;
+  wan-video) wan_video_create ;;
+  omni-video) omni_video_create ;;
   video-poll) video_poll "${2:-}" ;;
   comfyui) comfyui_task_create ;;
-  *)
-    cat <<'EOF'
-Usage:
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh chat
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh sync-image
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh async-image-submit
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh async-gpt-image-submit
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh async-gpt-image-oai-submit
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh async-image-poll <task_id>
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh async-image-batch-get <task_id> [task_id ...]
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh sora-video
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh veo-video
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh doubao-video
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh video-poll <task_id>
-  XINBAO_API_KEY=... ./scripts/xinbao_curl_examples.sh comfyui
-EOF
-    ;;
 esac
