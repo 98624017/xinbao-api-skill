@@ -40,16 +40,20 @@
 
 ## unified
 
-用于模型表中的 `ty25-*`、`ty-sd2proc`、`ty-minimaxh3`、`tyh3-*`、`tyw3-*`。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。
+用于 [模型表](video-generation.md) 标为 unified 的所有模型，包括 O Flash1.2、Magi-2、SD2fast、SD2pro、SD2.5、MiniMax 与 Wan。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。
 
 | 可选字段 | 类型 |
 | --- | --- |
 | `reference_image_urls` | 图片 URL 字符串数组 |
 | `reference_videos` | 视频 URL 字符串数组 |
-| `reference_audios` | 音频 URL 字符串数组 |
-| `audio` | 布尔值；`ty-minimaxh3`、`tyh3-*` 省略 |
+| `reference_audios` | 音频 URL 字符串数组；O Flash1.2 省略 |
+| `audio` | 控制生成声音的布尔值；`ty-minimaxh3`、`tyh3-*` 省略 |
 
-空素材数组省略；纯文生省略全部参考字段。`ty25-sd25proc-720p` 使用含 `reference_image_urls` 的图参考请求体。`ty-minimaxh3` 的 `resolution` 为 `"2K"`；`tyh3-minimaxh3v-2k` 也传 `"2K"`。
+空素材数组省略；纯文生省略全部参考字段。各类素材是否支持按模型表选择。`ty25-sd25proc-720p` 使用含 `reference_image_urls` 的图参考请求体。
+
+分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
+
+以下为参考项目采用的请求条件：O Flash1.2 的 `duration` 为 3–15 的整数，`aspect_ratio` 为 `"16:9"` / `"9:16"`；Magi-2 的 `duration` 为 5–30 的整数；H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
 ```json
 {
@@ -65,22 +69,16 @@
 }
 ```
 
-## omni
-
-| API `model` | 输入字段 |
-| --- | --- |
-| `omni_flash` | 仅文本，省略素材字段 |
-| `omni_flash_components` | `images`：图片 URL 字符串数组 |
-| `omni_flash_edit` | `input_video`：视频 URL 字符串；可附 `images` |
-
-共同字段为 `prompt`、`aspect_ratio`、`seconds`。`aspect_ratio` 使用 `"16:9"` / `"9:16"`；`seconds` 为字符串 `"4"` / `"6"` / `"8"` / `"10"`。请求只发送这些字段和相应素材字段。
+O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段省略）：
 
 ```json
 {
-  "model": "omni_flash_edit",
+  "model": "tyom-gemini-omni-1.2-flash-1080p",
   "prompt": "保留主体动作，将场景调整为温暖的黄昏。",
+  "duration": 10,
   "aspect_ratio": "9:16",
-  "seconds": "8",
-  "input_video": "https://example.com/input.mp4"
+  "resolution": "1080p",
+  "reference_videos": ["https://example.com/input.mp4"],
+  "audio": true
 }
 ```

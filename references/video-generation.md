@@ -1,30 +1,34 @@
 # 视频 API
 
-Base URL 与鉴权见 [接入准备](quickstart.md)。以下 `model` 均为请求体中的实际值。
+Base URL 与鉴权见 [接入准备](quickstart.md)。前端别名用于查找对应模型，以下 `model` 均为请求体中的实际值。
 
 ## 模型与输入
 
-| API `model` | 分辨率 | 输入能力 | 请求格式 |
-| --- | --- | --- | --- |
-| `seedance-2.0-480p` / `seedance-2.0-720p` | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
-| `seedance-2.0-fast-480p` / `seedance-2.0-fast-720p` | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
-| `seedance-2.5-480p` / `seedance-2.5-720p` | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
-| `ty25-seedance-2.5-480p` / `ty25-seedance-2.5-720p` | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
-| `ty25-sd25proc-720p` | `720p` | 图、视频、音频参考；使用图参考请求体 | [unified](video-doubao.md#unified) |
-| `ty-sd2proc` | `480p` / `720p` | 文本、图参考 | [unified](video-doubao.md#unified) |
-| `ty-minimaxh3` | `2K` | 文本、图、音频参考 | [unified](video-doubao.md#unified) |
-| `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | `768p` / `2K` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
-| `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
-| `omni_flash` / `omni_flash_components` / `omni_flash_edit` | 无此参数 | 分别为文生、图参考、视频编辑 | [omni](video-doubao.md#omni) |
+| API `model` | 前端别名 | 分辨率 | 输入能力 | 请求格式 |
+| --- | --- | --- | --- | --- |
+| `seedance-2.0-480p` / `seedance-2.0-720p` | 全能视频S2 | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
+| `seedance-2.0-fast-480p` / `seedance-2.0-fast-720p` | 全能视频S2 Fast | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
+| `seedance-2.5-480p` / `seedance-2.5-720p` | 全能视频S2.5 | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](video-doubao.md#content) |
+| `ty25-seedanceflash-2.5-480p` / `ty25-seedanceflash-2.5-720p` | SD2.5flash特价 | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `ty25-seedance-2.5-480p` / `ty25-seedance-2.5-720p` / `ty25-seedance-2.5-1080p` | SD2.5pro特价 | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `ty25-sd25proc-720p` | SD2.5pro特价(次) | `720p` | 图、视频、音频参考；使用图参考请求体 | [unified](video-doubao.md#unified) |
+| `ty-sd2fastc` | SD2.0fast特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `ty-sd2proc` | SD2.0pro特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `tyom-gemini-omni-1.2-flash-720p` / `tyom-gemini-omni-1.2-flash-1080p` / `tyom-gemini-omni-1.2-flash-4k` | O Flash1.2(次) | `720p` / `1080p` / `4K` | 文本、图、视频参考 | [unified](video-doubao.md#unified) |
+| `ty-magi2c-720p` / `ty-magi2c-1080p` | Magi-2(次) | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `ty-minimaxh3` | MiniMax H3(次) | `2K` | 文本、图、音频参考 | [unified](video-doubao.md#unified) |
+| `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | MiniMax H3V Pro(次) | `768p` / `2K` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 
-`content` 族将分辨率写进 `model`；`unified` 族同时传对应的 `resolution`，其中 `ty-sd2proc` 仅靠该字段区分分辨率。
+`content` 族将分辨率写进 `model`；`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率；Wan VIP 也传物理分辨率 `720p` / `1080p`。
 
-`content` / `unified` 使用整数秒 `duration`。Omni 使用字符串 `seconds`：`"4"`、`"6"`、`"8"`、`"10"`。
+两种格式均使用整数秒 `duration`；各模型的声音开关与特殊请求条件见 [unified](video-doubao.md#unified)。
 
-比例使用 `ratio`（content）或 `aspect_ratio`（unified / Omni）：
+比例使用 `ratio`（content）或 `aspect_ratio`（unified）：
 
 - 常用值：`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。
-- `ty25-sd25proc-720p` 与 Omni 使用 `16:9` / `9:16`。
+- `ty25-sd25proc-720p` 与 O Flash1.2 使用 `16:9` / `9:16`。
 - Wan 使用 `16:9`、`4:3`、`1:1`、`3:4`、`9:16`。
 
 ## 提交与查询

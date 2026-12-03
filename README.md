@@ -16,7 +16,7 @@ npx skills update xinbao-api
 ```bash
 bash scripts/xinbao_curl_examples.sh --help
 # 在本地设置 XINBAO_API_KEY 后运行：
-bash scripts/xinbao_curl_examples.sh async-seedream-pro-submit
+bash scripts/xinbao_curl_examples.sh async-seedream-5-5-submit
 bash scripts/xinbao_curl_examples.sh seedance-video
 bash scripts/xinbao_curl_examples.sh async-image-batch-get img_a img_b
 ```

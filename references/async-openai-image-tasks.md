@@ -6,14 +6,14 @@
 POST /v1/images/generations
 ```
 
-模型、尺寸与质量见 [image-models.md](image-models.md)。三种请求体如下。
+模型 ID、尺寸与质量见 [生图模型与参数](image-models.md)。
 
 ## GPT Image
 
 ```json
 {
   "model": "gpt-image-2-oai",
-  "prompt": "生成白底商品海报，保留参考主体与材质。",
+  "prompt": "创建图片,生成白底商品海报，保留参考主体与材质。",
   "image": ["https://example.com/reference.png"],
   "response_format": "url",
   "size": "2048x1152",
@@ -21,14 +21,28 @@ POST /v1/images/generations
 }
 ```
 
-有参考图时传 `image` URL 数组，单张也使用数组；文生图省略 `image`。Flare 省略 `quality`；Sunburst 使用 `xhigh` 或 `max` 时，`model` 传 `gpt-image-2.5-sunburst-max-oai`。
+有参考图时传 `image` URL 数组，单张也使用数组。文生图省略 `image`。普通 G2.6 请求省略 `quality`。
+
+生成透明 PNG 时，传 `background: "transparent"` 和 `output_format: "png"`。以下用 Sunburst 的 `xhigh` 档生成透明背景商品图。
+
+```json
+{
+  "model": "gpt-image-2.6-sunburst-max-oai",
+  "prompt": "创建图片,生成一张透明背景的咖啡杯商品图。",
+  "response_format": "url",
+  "size": "2048x2048",
+  "quality": "xhigh",
+  "background": "transparent",
+  "output_format": "png"
+}
+```
 
 ## Seedream 5.0
 
 ```json
 {
   "model": "doubao-seedream-5-0",
-  "prompt": "生成9:16竖版产品海报，背景简洁。",
+  "prompt": "生成竖版产品海报，背景简洁,9:16",
   "response_format": "url",
   "n": 1,
   "size": "2k",
@@ -37,24 +51,26 @@ POST /v1/images/generations
 }
 ```
 
-`size` 为小写 `2k` 或 `4k`，比例在提示词中描述；省略 `aspect_ratio` 与 `quality`。
+`size` 为小写 `2k` 或 `4k`。Seedream 5.0 省略 `aspect_ratio`。
 
-## Seedream 5 Pro
+## Seedream 5 Pro 与 5.5
 
 ```json
 {
   "model": "seedream-5-pro",
-  "prompt": "生成超长竖版产品海报。",
+  "prompt": "生成竖版产品海报,9:16",
   "response_format": "url",
   "n": 1,
   "size": "2K",
-  "aspect_ratio": "9:21",
+  "aspect_ratio": "9:16",
   "watermark": false,
   "image": ["https://example.com/reference.png"]
 }
 ```
 
-`size` 为大写 `1K` 或 `2K`，通过 `aspect_ratio` 指定比例，省略 `quality`。Seedream 两款均使用非空提示词，参考图使用公网 URL 数组；文生图省略 `image`。
+Seedream 5 Pro 的 `size` 为大写 `1K` 或 `2K`。Seedream 5.5 复用上例的字段，`model` 改为 `seedream-5.5`，`size` 固定为 `2K`。
+
+Seedream 请求使用非空提示词、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图使用公网 URL 数组，文生图省略 `image`。
 
 ## 结果
 

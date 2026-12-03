@@ -1,13 +1,19 @@
 # Changelog
 
-## 0.2.0 - 2026-10-21
+## 0.2.0 - 2026-12-03
 
 ### 改进
 
-- 按 `writing-for-agents` 整理为供其他项目接入的最小 API 参考，保留模型、参数、请求示例、任务查询与结果解析。
-- 更新生图、视频、聊天和图片工具的实际 API 模型 ID；移除旧模型推荐、界面选择与业务流程说明。
-- 补齐 GPT 2.5 质量路由与尺寸、Gemini 2.1、Seedream 5／Pro、Seedance 2／2.5、MiniMax、Wan、Omni 及图片工具／PSD 分层参数。
-- 更新 curl 示例，保留原主站与异步生图地址；移除同步生图文档、入口和命令，以及维护快照、历史验证记录和专用压测脚本。
+- 按前端名称查找生图和视频模型的 API ID。参考文档提供请求参数、示例、异步任务查询和结果解析。
+- 生图新增 Seedream 5.5 与 GPT Image 透明 PNG 示例，Seedream 5 Pro 的竖版示例使用 `9:16`。
+- 视频补齐 O Flash1.2、Magi-2、SD2.0 Fast、SD2.5 Flash、SD2.5 Pro 1080p 和 Wan3.0 VIP 与特价路由。SD2.0 Pro 补充视频和音频参考参数。
+- 图片工具新增 `tmkt` 透明抠图，`qndg` 打光示例省略 `instanceType`。
+
+### 迁移
+
+- 生图统一使用异步接口。旧 `sync-image` 示例已移除，可用 `async-image-submit` 提交，再查询任务结果。
+- 旧 GPT Image 2.5 路由改用 2.6。Sunburst 的 `xhigh` 和 `max` 使用 `gpt-image-2.6-sunburst-max-oai`。
+- `omni-video` 改用 O Flash1.2 的统一请求体。对旧 `omni_flash` 系列请求，按目标分辨率选择新的模型 ID，并使用 `duration`、`resolution` 和对应的参考素材字段。
 
 ## 0.1.5 - 2026-04-25
 

@@ -16,13 +16,15 @@ Commands:
   async-sunburst-image-submit
   async-seedream-submit
   async-seedream-pro-submit
+  async-seedream-5-5-submit
   async-image-poll <task_id>
   async-image-batch-get <task_id> [task_id ...]  (1–100 IDs; requires jq)
   seedance-video
   sd-video
   minimax-video
   wan-video
-  omni-video
+  omni-video                  (O Flash 1.2)
+  magi-video
   video-poll <task_id>
   comfyui
 
@@ -34,9 +36,9 @@ EOF
 case "${1:---help}" in
   -h|--help) usage; exit 0 ;;
   chat|async-image-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
-  async-sunburst-image-submit|async-seedream-submit|async-seedream-pro-submit|\
+  async-sunburst-image-submit|async-seedream-submit|async-seedream-pro-submit|async-seedream-5-5-submit|\
   async-image-poll|async-image-batch-get|seedance-video|sd-video|minimax-video|\
-  wan-video|omni-video|video-poll|comfyui) ;;
+  wan-video|omni-video|magi-video|video-poll|comfyui) ;;
   *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -95,7 +97,7 @@ async_gpt_image_submit() {
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "gpt-image-2.5-flare",
+      "model": "gpt-image-2.6",
       "prompt": "创建图片,一张黄色香蕉产品图，白底，简洁棚拍风格。",
       "size": "2048x1152",
       "response_format": "url"
@@ -120,7 +122,7 @@ async_sunburst_image_submit() {
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "gpt-image-2.5-sunburst-max-oai",
+      "model": "gpt-image-2.6-sunburst-max-oai",
       "prompt": "创建图片,一张精致的腕表广告，金属细节清晰，光线自然。",
       "quality": "xhigh",
       "size": "2048x1152",
@@ -148,6 +150,21 @@ async_seedream_pro_submit() {
     -H 'Content-Type: application/json' \
     -d '{
       "model": "seedream-5-pro",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
+      "size": "2K",
+      "aspect_ratio": "1:1",
+      "n": 1,
+      "watermark": false,
+      "response_format": "url"
+    }'
+}
+
+async_seedream_5_5_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "seedream-5.5",
       "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
       "size": "2K",
       "aspect_ratio": "1:1",
@@ -240,10 +257,26 @@ omni_video_create() {
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "omni_flash",
+      "model": "tyom-gemini-omni-1.2-flash-1080p",
       "prompt": "海边日出，镜头平稳向前推进，暖色自然光。",
-      "seconds": "8",
-      "aspect_ratio": "9:16"
+      "duration": 8,
+      "resolution": "1080p",
+      "aspect_ratio": "9:16",
+      "audio": true
+    }'
+}
+
+magi_video_create() {
+  curl -sS "${MAIN_BASE}/v1/videos" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "ty-magi2c-1080p",
+      "prompt": "海边日出，镜头平稳向前推进，暖色自然光。",
+      "duration": 10,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9",
+      "audio": true
     }'
 }
 
@@ -286,6 +319,7 @@ case "${1:-}" in
   async-sunburst-image-submit) async_sunburst_image_submit ;;
   async-seedream-submit) async_seedream_submit ;;
   async-seedream-pro-submit) async_seedream_pro_submit ;;
+  async-seedream-5-5-submit) async_seedream_5_5_submit ;;
   async-image-poll) async_image_poll "${2:-}" ;;
   async-image-batch-get) shift; async_image_batch_get "$@" ;;
   seedance-video) seedance_video_create ;;
@@ -293,6 +327,7 @@ case "${1:-}" in
   minimax-video) minimax_video_create ;;
   wan-video) wan_video_create ;;
   omni-video) omni_video_create ;;
+  magi-video) magi_video_create ;;
   video-poll) video_poll "${2:-}" ;;
   comfyui) comfyui_task_create ;;
 esac

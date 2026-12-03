@@ -13,14 +13,14 @@ Base URL 与鉴权见 [接入准备](quickstart.md)。以下任务均使用 `POS
 | `gqfd` 高清放大 | `"plus"` | `308/image`：图 URL；`306/value`：`"false"`（4K 配置） | 图片 |
 | `yjqz` 一键去噪 | `"plus"` | `58/image`：图 URL；`104/value`：去噪强度数字字符串，如 `"0.5"`；`105/value`：人像开关 `"true"` / `"false"` | 图片 |
 | `qwkt` 精准抠图 | 省略 | `470/image`：图 URL；`506/text`：实际抠图提示词，如 `抠出水杯，移除背景，输出透明PNG` | 透明 PNG |
-| `qndg` 全能打光 | `"plus"` | `29/image`：图 URL；`43/value`：`"false"`（1K）/ `"true"`（2K）；`37/text`：灯光提示词；`38/text`：补充提示词，可为 `""`；`44/value`：光照强度数字字符串，如 `"1"` | 图片 |
+| `tmkt` 透明抠图 | 省略 | `1/image`：图 URL，`76/text`：产品名，`83/text`：补充说明，可为 `""`，`88/value`：`"false"`（1K）或 `"true"`（2K） | 透明 PNG |
+| `qndg` 全能打光 | 省略 | `29/image`：图 URL；`43/value`：`"false"`（1K）/ `"true"`（2K）；`37/text`：灯光提示词；`38/text`：补充提示词，可为 `""`；`44/value`：光照强度数字字符串，如 `"1"` | 图片 |
 | `sdsp` 深度视频 | 省略 | `1/video`：视频 URL | 视频 |
 
 ```json
 {
   "model": "qndg",
   "prompt": ".",
-  "instanceType": "plus",
   "nodeInfoList": [
     { "nodeId": "29", "fieldName": "image", "fieldValue": "https://example.com/portrait.png" },
     { "nodeId": "43", "fieldName": "value", "fieldValue": "false" },
