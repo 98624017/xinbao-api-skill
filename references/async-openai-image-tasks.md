@@ -53,11 +53,11 @@ POST /v1/images/generations
 
 `size` 为小写 `2k` 或 `4k`。Seedream 5.0 省略 `aspect_ratio`。
 
-## Seedream 5 Pro 与 5.5
+## Seedream 5.5
 
 ```json
 {
-  "model": "seedream-5-pro",
+  "model": "seedream-5.5",
   "prompt": "生成竖版产品海报,9:16",
   "response_format": "url",
   "n": 1,
@@ -68,7 +68,7 @@ POST /v1/images/generations
 }
 ```
 
-Seedream 5 Pro 的 `size` 为大写 `1K` 或 `2K`。Seedream 5.5 复用上例的字段，`model` 改为 `seedream-5.5`，`size` 固定为 `2K`。
+Seedream 5.5 的 `size` 固定为大写 `2K`，并传入 `aspect_ratio`。
 
 Seedream 请求使用非空提示词、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图使用公网 URL 数组，文生图省略 `image`。
 

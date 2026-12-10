@@ -6,7 +6,7 @@
 POST /v1beta/models/{model}:generateContent
 ```
 
-例如模型 `gemini-3-pro-image-preview-vip`：
+以下用全能图片3（`gemini-nano-banana-3`）生成透明背景 PNG。
 
 ```json
 {
@@ -14,7 +14,7 @@ POST /v1beta/models/{model}:generateContent
     {
       "role": "user",
       "parts": [
-        { "text": "生成产品海报，保留参考产品的结构与材质。" },
+        { "text": "保留参考产品的结构与材质，生成带 Alpha 通道的透明背景 PNG。" },
         {
           "inlineData": {
             "mimeType": "image/png",
@@ -29,12 +29,18 @@ POST /v1beta/models/{model}:generateContent
     "imageConfig": {
       "output": "url",
       "aspectRatio": "1:1",
-      "imageSize": "2K"
+      "imageSize": "2K",
+      "background": "TRANSPARENT"
+    },
+    "thinkingConfig": {
+      "thinkingLevel": "MEDIUM"
     }
   }
 }
 ```
 
 文生图只保留文本 part；多参考图逐项加入 `parts`。心宝异步接口的 `inlineData.data` 使用公网图片 URL，`mimeType` 与图片格式保持一致。
+
+全能图片3 可通过 `imageConfig.background` 选择 `TRANSPARENT`、`AUTO` 或 `OPAQUE`，通过 `thinkingConfig.thinkingLevel` 选择 `MINIMAL`、`MEDIUM` 或 `HIGH`。[Gemini 通用参数](image-models.md#gemini)
 
 提交响应、轮询与图片结果见 [async-tasks.md](async-tasks.md)。

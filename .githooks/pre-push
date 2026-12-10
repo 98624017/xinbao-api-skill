@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+while read -r local_ref local_oid remote_ref _; do
+  if [[ "$local_ref" == "(delete)" ]]; then
+    continue
+  fi
+  printf '校验 %s 的 API.md\n' "$remote_ref" >&2
+  python3 scripts/build_api_docs.py --check --ref "$local_oid"
+done

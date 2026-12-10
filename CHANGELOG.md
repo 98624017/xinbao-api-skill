@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 - 2026-12-10
+
+### 新增
+
+- 独立的 `API.md` 汇总鉴权、模型、curl 示例和任务查询，开头展示最近更新。推送时校验指南，GitHub Release 附上与标签对应的 Markdown。
+- 全能图片3（`gemini-nano-banana-3`）支持异步生成 8K 图片，可指定透明背景和思考强度。curl 脚本中的 `async-nb3-submit` 提供请求示例。
+- HappyWan（Wan4.0）新增 480p、720p 和 1080p 路由，可生成 5–45 秒视频。指南说明图片、视频和音频的参考限制，`happywan-video` 提供 480p 请求示例。
+
+### 改进
+
+- 解析 Gemini 任务时跳过思考草稿图。SD2.5 特价路由的参考素材上限同步为 10 张图、5 段视频和 5 段音频。
+
+### 迁移
+
+- Seedream 5 Pro 退出客户端新建清单。旧 `async-seedream-pro-submit` 示例可改用 `async-seedream-5-5-submit`，使用 `size: "2K"` 和 `aspect_ratio`。
+
 ## 0.2.0 - 2026-12-03
 
 ### 改进

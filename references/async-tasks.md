@@ -44,7 +44,7 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [quickstar
 
 | 模型族 | 成功任务中的 URL |
 | --- | --- |
-| Gemini | `candidates[*].content.parts[*].inlineData.data` |
+| Gemini | 跳过 `thought: true` 的 part，再读取 `candidates[*].content.parts[*].inlineData.data` |
 | GPT Image、Seedream | `result.data[*].url` |
 
 批量响应在 `items[*]` 内使用同样路径。需要首图时，可在成功后请求 `content_url` 或 `GET /v1/tasks/{id}/content`：`302` 的 `Location` 为图片地址；`409 task_not_ready` 表示结果尚未就绪。

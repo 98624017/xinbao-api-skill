@@ -1,0 +1,62 @@
+name: API docs
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build_api_docs.py --check
+
+  attach-guide:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: api-docs-release-${{ github.event.release.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check API guide
+        run: python3 scripts/build_api_docs.py --check
+      - name: Attach API guide to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XINBAO_RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$XINBAO_RELEASE_TAG" =~ ^v[0-9][0-9A-Za-z.+-]*$ || "$XINBAO_RELEASE_TAG" != "v$(<VERSION)" ]]; then
+            printf '发布标签 %s 须为 v 加上 VERSION 中的版本号。\n' "$XINBAO_RELEASE_TAG" >&2
+            exit 1
+          fi
+
+          doc_asset="xinbao-api-${XINBAO_RELEASE_TAG}.md"
+          existing_asset=$(gh release view "$XINBAO_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            | jq -r --arg asset "$doc_asset" '.assets[] | select(.name == $asset) | .name')
+          if [[ -n "$existing_asset" ]]; then
+            if gh release download "$XINBAO_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$doc_asset" --output - \
+              | cmp -s API.md -; then
+              exit 0
+            fi
+            printf '发布资产 %s 已存在且无法确认内容与 API.md 一致。\n' "$doc_asset" >&2
+            exit 1
+          fi
+
+          cp -- API.md "$doc_asset"
+          gh release upload "$XINBAO_RELEASE_TAG" "$doc_asset" --repo "$GITHUB_REPOSITORY"

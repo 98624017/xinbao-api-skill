@@ -19,6 +19,7 @@ Base URL 与鉴权见 [接入准备](quickstart.md)。前端别名用于查找�
 | `ty-minimaxh3` | MiniMax H3(次) | `2K` | 文本、图、音频参考 | [unified](video-doubao.md#unified) |
 | `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | MiniMax H3V Pro(次) | `768p` / `2K` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 | `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
+| `tyw3-wan4.0-480p` / `tyw3-wan4.0-720p` / `tyw3-wan4.0-1080p` | HappyWan(Wan4.0) | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 | `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 
 `content` 族将分辨率写进 `model`；`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率；Wan VIP 也传物理分辨率 `720p` / `1080p`。

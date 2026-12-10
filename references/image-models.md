@@ -9,6 +9,7 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 | `gemini-3.1-flash-lite-image` | 全能图片2 lite | Gemini `imageConfig` |
 | `gemini-3.1-flash-image-preview` | 全能图片2 | Gemini `imageConfig` |
 | `gemini-nano-banana-2.1` | 全能图片2.1 | Gemini `imageConfig` |
+| `gemini-nano-banana-3` | 全能图片3 | Gemini `imageConfig`，另支持 `8K`、背景与思考强度 |
 | `gemini-3-pro-image-preview` | 全能图片Pro | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-vip` | 全能图片Pro Vip | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-svip` | 全能图片Pro Svip | Gemini `imageConfig` |
@@ -17,7 +18,6 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 | `gpt-image-2.6-sunburst-oai` | 全能图片G2.6 S OAI | `size`，`quality: low / medium / high` |
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
-| `seedream-5-pro` | Seedream 5 Pro | `size: 1K / 2K`，大写；`aspect_ratio` |
 | `seedream-5.5` | Seedream 5.5 | `size: 2K`，大写；`aspect_ratio` |
 
 各模型均可使用文本或参考图生成图片。模型可用性以当前账号的 API 响应为准。
@@ -27,7 +27,7 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 `generationConfig.imageConfig`：
 
 - `output: "url"`。
-- `imageSize: "1K" / "2K" / "4K"`。
+- `imageSize: "1K" / "2K" / "4K"`。全能图片3 另支持 `"8K"`。
 - `aspectRatio`：`21:9`、`16:9`、`3:2`、`4:3`、`5:4`、`1:1`、`4:5`、`3:4`、`2:3`、`9:16`。
 
 ## GPT Image
@@ -51,4 +51,4 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 
 ## Seedream
 
-三款均使用 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9` 或 `21:9`。在 `prompt` 末尾追加英文逗号和比例。Seedream 5 Pro 和 5.5 同时传 `aspect_ratio`。
+两款均使用 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9` 或 `21:9`。在 `prompt` 末尾追加英文逗号和比例。Seedream 5.5 同时传 `aspect_ratio`。

@@ -29,6 +29,17 @@ GET 请求只需鉴权头。
 
 异步生图与视频参考素材使用公网 HTTP(S) URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
 
+## 用 curl 提交 JSON
+
+将选定的 JSON 示例保存为 `request.json`。在当前 shell 中设置 `XINBAO_API_KEY`，再按上表将 `POST_URL` 设为 Base URL 与提交路径拼接后的完整地址。
+
+```bash
+curl -sS "$POST_URL" \
+  -H "Authorization: Bearer $XINBAO_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data-binary @request.json
+```
+
 ## 错误处理
 
 | 响应 | 处理 |

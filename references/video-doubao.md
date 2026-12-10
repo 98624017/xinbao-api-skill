@@ -40,7 +40,7 @@
 
 ## unified
 
-用于 [模型表](video-generation.md) 标为 unified 的所有模型，包括 O Flash1.2、Magi-2、SD2fast、SD2pro、SD2.5、MiniMax 与 Wan。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。
+本节适用于模型表中标为 unified 的路由。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。[模型表](video-generation.md)
 
 | 可选字段 | 类型 |
 | --- | --- |
@@ -54,6 +54,10 @@
 分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
 
 以下为参考项目采用的请求条件：O Flash1.2 的 `duration` 为 3–15 的整数，`aspect_ratio` 为 `"16:9"` / `"9:16"`；Magi-2 的 `duration` 为 5–30 的整数；H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
+
+按参考客户端的提交限制，SD2.5flash 特价和 SD2.5pro 特价各路由支持生成 5–30 秒，最多输入 10 张图、5 段视频、5 段音频，合计 20 项。
+
+按客户端校验，HappyWan 支持生成 5–45 秒，每次最多输入 50 张图、10 段视频、10 段音频，合计 70 项。参考视频每段 2–30 秒，共计最多 30 秒。参考音频每段 2–45 秒，共计最多 45 秒。两类素材分别累计，请求体中只传素材 URL。
 
 ```json
 {
@@ -79,6 +83,22 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
   "aspect_ratio": "9:16",
   "resolution": "1080p",
   "reference_videos": ["https://example.com/input.mp4"],
+  "audio": true
+}
+```
+
+下面的 HappyWan 请求同时使用图片、视频和音频参考。
+
+```json
+{
+  "model": "tyw3-wan4.0-480p",
+  "prompt": "参考视频的运镜与音频节奏，保持产品外观。",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "resolution": "480p",
+  "reference_image_urls": ["https://example.com/product.png"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/sound.mp3"],
   "audio": true
 }
 ```
