@@ -2,23 +2,15 @@
 
 # 心宝 API 接入参考
 
-适用版本 `v0.3.0`。按能力查找模型 ID、请求体和任务结果。
+版本 `v0.4.0` · `2026-12-17` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
 
 ## 最近更新（Changelog）
 
 ### 新增
 
-- 独立的 `API.md` 汇总鉴权、模型、curl 示例和任务查询，开头展示最近更新。推送时校验指南，GitHub Release 附上与标签对应的 Markdown。
-- 全能图片3（`gemini-nano-banana-3`）支持异步生成 8K 图片，可指定透明背景和思考强度。curl 脚本中的 `async-nb3-submit` 提供请求示例。
-- HappyWan（Wan4.0）新增 480p、720p 和 1080p 路由，可生成 5–45 秒视频。指南说明图片、视频和音频的参考限制，`happywan-video` 提供 480p 请求示例。
-
-### 改进
-
-- 解析 Gemini 任务时跳过思考草稿图。SD2.5 特价路由的参考素材上限同步为 10 张图、5 段视频和 5 段音频。
-
-### 迁移
-
-- Seedream 5 Pro 退出客户端新建清单。旧 `async-seedream-pro-submit` 示例可改用 `async-seedream-5-5-submit`，使用 `size: "2K"` 和 `aspect_ratio`。
+- [在线 API 文档](https://doc.xinbao-ai.com/) 随主分支更新，页首显示版本号、日期和 Skill 链接。
+- Seedream 5.5 新增两款 Office。常规 2K 选 `seedream-5.5`，三款中最便宜。需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，直接指定宽高，无 3K 档。
+- 全能图片3Vip 与全能图片3共用生图和高清放大请求格式。HappyWan 增加图音版和按次特价版。Seed Audio 1.5 支持视频配音。
 
 ## 目录
 
@@ -49,7 +41,7 @@ GET 请求只需鉴权头。
 
 | 名称 | Base URL | 用途 |
 | --- | --- | --- |
-| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频、图片工具、PSD 分层 |
+| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频生成与配音、图片工具、PSD 分层 |
 | `ASYNC_BASE` | `https://async.xinbao-ai.com` | 异步生图与图片任务查询 |
 
 <a name="quickstart-端点"></a>
@@ -64,10 +56,10 @@ GET 请求只需鉴权头。
 | 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
 | 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
 | 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |
-| 视频、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
-| 视频、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
+| 视频生成与配音、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
+| 视频生成与配音、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
 
-异步生图与视频参考素材使用公网 HTTP(S) URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
+异步生图与视频生成的参考素材使用公网 HTTP(S) URL，视频配音只用公网 HTTPS URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
 
 <a name="quickstart-用-curl-提交-json"></a>
 
@@ -151,7 +143,7 @@ POST /v1/chat/completions
 
 ### spft 视频理解
 
-该接口的兼容格式将视频 data URL 放入 `image_url.url`，并省略 `max_tokens`：
+使用公网视频 URL，省略 `max_tokens`。如需参考图，在同一 `content` 数组中另加 `image_url` 项。
 
 ```json
 {
@@ -161,15 +153,13 @@ POST /v1/chat/completions
     {
       "role": "user",
       "content": [
-        { "type": "image_url", "image_url": { "url": "data:video/mp4;base64,<BASE64_VIDEO>" } },
+        { "type": "video_url", "video_url": { "url": "https://example.com/clip.mp4" } },
         { "type": "text", "text": "按镜头描述这段视频。" }
       ]
     }
   ]
 }
 ```
-
-将 `<BASE64_VIDEO>` 替换为实际视频的 base64。
 
 <a name="multimodal-chat-结果解析"></a>
 
@@ -184,18 +174,19 @@ POST /v1/chat/completions
 
 ## 生图模型与参数
 
-Gemini 请求见 [Gemini 异步生图](#async-image-tasks)，GPT Image／Seedream 请求见 [GPT Image 与 Seedream 异步生图](#async-openai-image-tasks)。前端别名用于查找对应模型，请求中的 `model` 使用 API 模型 ID。
+Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image 和 Seedream 把模型 ID 写入[请求体](#async-openai-image-tasks)的 `model` 字段。
 
 <a name="image-models-模型与输出参数"></a>
 
 ### 模型与输出参数
 
-| 模型 ID | 前端别名 | 输出参数 |
+| 模型 ID | 显示名称 | 输出参数 |
 | --- | --- | --- |
 | `gemini-3.1-flash-lite-image` | 全能图片2 lite | Gemini `imageConfig` |
 | `gemini-3.1-flash-image-preview` | 全能图片2 | Gemini `imageConfig` |
 | `gemini-nano-banana-2.1` | 全能图片2.1 | Gemini `imageConfig` |
-| `gemini-nano-banana-3` | 全能图片3 | Gemini `imageConfig`，另支持 `8K`、背景与思考强度 |
+| `gemini-nano-banana-3` | 全能图片3 | 支持 `8K`、背景、思考强度和[高清放大](#async-image-tasks-高清放大) |
+| `gemini-nano-banana-3-vip` | 全能图片3Vip | 与全能图片3共用请求格式，使用独立模型 ID |
 | `gemini-3-pro-image-preview` | 全能图片Pro | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-vip` | 全能图片Pro Vip | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-svip` | 全能图片Pro Svip | Gemini `imageConfig` |
@@ -204,7 +195,9 @@ Gemini 请求见 [Gemini 异步生图](#async-image-tasks)，GPT Image／Seedrea
 | `gpt-image-2.6-sunburst-oai` | 全能图片G2.6 S OAI | `size`，`quality: low / medium / high` |
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
-| `seedream-5.5` | Seedream 5.5 | `size: 2K`，大写；`aspect_ratio` |
+| `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
+| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1K`、`2K`、`3K` |
+| `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
 
 各模型均可使用文本或参考图生成图片。模型可用性以当前账号的 API 响应为准。
 
@@ -215,14 +208,14 @@ Gemini 请求见 [Gemini 异步生图](#async-image-tasks)，GPT Image／Seedrea
 `generationConfig.imageConfig`：
 
 - `output: "url"`。
-- `imageSize: "1K" / "2K" / "4K"`。全能图片3 另支持 `"8K"`。
+- `imageSize` 可选 `1K`、`2K`、`4K`。全能图片3和全能图片3Vip 还支持 `8K`。
 - `aspectRatio`：`21:9`、`16:9`、`3:2`、`4:3`、`5:4`、`1:1`、`4:5`、`3:4`、`2:3`、`9:16`。
 
 <a name="image-models-gpt-image"></a>
 
 ### GPT Image
 
-`size` 使用 `宽x高` 字符串。按上表用 `quality` 区分 Sunburst 的两条请求路由。GPT Image 静态图可输出透明 PNG。参考客户端已暂停新建 GIF。
+`size` 使用 `宽x高` 字符串。按上表用 `quality` 区分 Sunburst 的两条请求路由。GPT Image 静态图可输出透明 PNG，本指南仅提供静态图示例。
 
 常用 `size`：
 
@@ -243,7 +236,35 @@ Gemini 请求见 [Gemini 异步生图](#async-image-tasks)，GPT Image／Seedrea
 
 ### Seedream
 
-两款均使用 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9` 或 `21:9`。在 `prompt` 末尾追加英文逗号和比例。Seedream 5.5 同时传 `aspect_ratio`。
+<a name="image-models-seedream-55-怎么选"></a>
+
+#### Seedream 5.5 怎么选
+
+| 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
+| --- | --- | --- | --- | ---: |
+| 常规 2K，三款中最便宜 | [`seedream-5.5`](#async-openai-image-tasks-seedream-55) | `2K` | 固定比例 | 12 |
+| 需要 3K 或 1K 预设 | [`seedream-5.5-office`](#async-openai-image-tasks-固定比例) | `1K`、`2K`、`3K` | 固定比例 | 1K、2K 为 14.4，3K 为 21 |
+| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](#async-openai-image-tasks-自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
+
+三款 Seedream 5.5 都无需在 `prompt` 末尾追加比例。普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。
+
+固定比例可选 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9`、`21:9`。不接受 `auto` 或 `9:21`。
+
+<a name="image-models-seedream-55-office"></a>
+
+#### Seedream 5.5 Office
+
+Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。Office 预设默认选 `2K` 和 `1:1`。
+
+需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
+
+自定义尺寸用小写 `x` 分隔宽高，须同时满足以下条件，边界值均有效。
+
+- 宽和高均为 1 至 8192 的整数。
+- 总像素为 921,600 至 8,294,400，即宽乘以高。
+- 宽高比为 `1:16` 至 `16:1`，如 `512x8192` 或 `8192x512`。
+
+这些限制只用于自定义尺寸。`3072x3072` 超出总像素上限。需要 3K 方图时，选 Office 的 `3K` 和 `1:1`。自定义尺寸统一按每张 14.4 积分估算，不按面积分档。
 
 <a name="async-image-tasks"></a>
 
@@ -255,7 +276,11 @@ Gemini 请求见 [Gemini 异步生图](#async-image-tasks)，GPT Image／Seedrea
 POST /v1beta/models/{model}:generateContent
 ```
 
-以下用全能图片3（`gemini-nano-banana-3`）生成透明背景 PNG。
+<a name="async-image-tasks-常规生图"></a>
+
+### 常规生图
+
+以下用全能图片3（`gemini-nano-banana-3`）生成透明背景 PNG。使用全能图片3Vip 时，将路径中的模型 ID 换为 `gemini-nano-banana-3-vip`，请求体相同。
 
 ```json
 {
@@ -290,7 +315,32 @@ POST /v1beta/models/{model}:generateContent
 
 文生图只保留文本 part；多参考图逐项加入 `parts`。心宝异步接口的 `inlineData.data` 使用公网图片 URL，`mimeType` 与图片格式保持一致。
 
-全能图片3 可通过 `imageConfig.background` 选择 `TRANSPARENT`、`AUTO` 或 `OPAQUE`，通过 `thinkingConfig.thinkingLevel` 选择 `MINIMAL`、`MEDIUM` 或 `HIGH`。[Gemini 通用参数](#image-models-gemini)
+全能图片3和全能图片3Vip 可通过 `imageConfig.background` 选择 `TRANSPARENT`、`AUTO` 或 `OPAQUE`，通过 `thinkingConfig.thinkingLevel` 选择 `MINIMAL`、`MEDIUM` 或 `HIGH`。可选尺寸见 [Gemini 通用参数](#image-models-gemini)。
+
+<a name="async-image-tasks-高清放大"></a>
+
+### 高清放大
+
+全能图片3和全能图片3Vip 也可以放大一张图片。以下示例提交到 `POST /v1beta/models/gemini-nano-banana-3-vip:generateContent`。
+
+```json
+{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        { "inlineData": { "mimeType": "image/webp", "data": "https://example.com/product.webp" } }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "responseModalities": ["IMAGE"],
+    "imageConfig": { "output": "url", "task": "UPSCALE", "imageSize": "4K" }
+  }
+}
+```
+
+`parts` 只放一张公网图片，`mimeType` 使用实际的 `image/jpeg`、`image/png` 或 `image/webp`。`imageSize` 只选 `2K`、`4K` 或 `8K`。省略文本、`aspectRatio`、`background` 和 `thinkingConfig`。
 
 提交响应、轮询与图片结果见 [异步生图任务流](#async-tasks)。
 
@@ -337,6 +387,14 @@ POST /v1/images/generations
 }
 ```
 
+<a name="async-openai-image-tasks-seedream-通用字段"></a>
+
+### Seedream 通用字段
+
+常规 2K 选最便宜的 `seedream-5.5`。固定比例需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，无 3K 档。详见[三款 5.5 的参数和参考积分](#image-models-seedream-55-怎么选)。
+
+每次生成一张。传非空 `prompt`、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图用 `image` 数组，最多 6 个公网 HTTP(S) URL。单张也用数组，文生图省略 `image`。
+
 <a name="async-openai-image-tasks-seedream-50"></a>
 
 ### Seedream 5.0
@@ -353,16 +411,18 @@ POST /v1/images/generations
 }
 ```
 
-`size` 为小写 `2k` 或 `4k`。Seedream 5.0 省略 `aspect_ratio`。
+`size` 为小写 `2k` 或 `4k`。在提示词末尾追加英文逗号和比例，省略 `aspect_ratio`。
 
 <a name="async-openai-image-tasks-seedream-55"></a>
 
 ### Seedream 5.5
 
+Seedream 5.5 系列的 `prompt` 只写画面描述或编辑指令，无需追加比例。普通版的 `size` 固定为大写 `2K`，用 `aspect_ratio` 指定比例。
+
 ```json
 {
   "model": "seedream-5.5",
-  "prompt": "生成竖版产品海报,9:16",
+  "prompt": "生成产品海报，保留包装细节，背景简洁。",
   "response_format": "url",
   "n": 1,
   "size": "2K",
@@ -372,9 +432,47 @@ POST /v1/images/generations
 }
 ```
 
-Seedream 5.5 的 `size` 固定为大写 `2K`，并传入 `aspect_ratio`。
+<a name="async-openai-image-tasks-seedream-55-office"></a>
 
-Seedream 请求使用非空提示词、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图使用公网 URL 数组，文生图省略 `image`。
+### Seedream 5.5 Office
+
+按[预设与自定义尺寸规则](#image-models-seedream-55-office)选择请求。两种写法都省略 `resolution` 和 `ratio`。
+
+<a name="async-openai-image-tasks-固定比例"></a>
+
+#### 固定比例
+
+选 `1K`、`2K` 或 `3K` 时，`size` 传档位，`aspect_ratio` 传比例。下面用参考图生成横版海报。
+
+```json
+{
+  "model": "seedream-5.5-office",
+  "prompt": "保留咖啡杯的釉色与纹理，生成横版海报。",
+  "response_format": "url",
+  "n": 1,
+  "size": "3K",
+  "aspect_ratio": "16:9",
+  "watermark": false,
+  "image": ["https://example.com/product.png"]
+}
+```
+
+<a name="async-openai-image-tasks-自定义尺寸"></a>
+
+#### 自定义尺寸
+
+`seedream-5.5-office-size` 只接受像素尺寸，省略 `aspect_ratio`。以下请求生成一张宽 750 像素、高 8000 像素的长图。
+
+```json
+{
+  "model": "seedream-5.5-office-size",
+  "prompt": "生成咖啡杯商品详情长图，从上到下展示外观、釉色与杯底细节。",
+  "response_format": "url",
+  "n": 1,
+  "size": "750x8000",
+  "watermark": false
+}
+```
 
 <a name="async-openai-image-tasks-结果"></a>
 
@@ -447,13 +545,13 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 
 ## 视频 API
 
-Base URL 与鉴权见 [接入准备](#quickstart)。前端别名用于查找对应模型，以下 `model` 均为请求体中的实际值。
+Base URL 与鉴权见 [接入准备](#quickstart)。下表按显示名称列出请求体中的 `model` 值。
 
 <a name="video-generation-模型与输入"></a>
 
 ### 模型与输入
 
-| API `model` | 前端别名 | 分辨率 | 输入能力 | 请求格式 |
+| API `model` | 显示名称 | 分辨率 | 输入能力 | 请求格式 |
 | --- | --- | --- | --- | --- |
 | `seedance-2.0-480p` / `seedance-2.0-720p` | 全能视频S2 | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](#video-doubao-content) |
 | `seedance-2.0-fast-480p` / `seedance-2.0-fast-720p` | 全能视频S2 Fast | `480p` / `720p` | 文本、图、视频、音频参考；首尾帧 | [content](#video-doubao-content) |
@@ -464,16 +562,20 @@ Base URL 与鉴权见 [接入准备](#quickstart)。前端别名用于查找对�
 | `ty-sd2fastc` | SD2.0fast特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `ty-sd2proc` | SD2.0pro特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyom-gemini-omni-1.2-flash-720p` / `tyom-gemini-omni-1.2-flash-1080p` / `tyom-gemini-omni-1.2-flash-4k` | O Flash1.2(次) | `720p` / `1080p` / `4K` | 文本、图、视频参考 | [unified](#video-doubao-unified) |
-| `ty-magi2c-720p` / `ty-magi2c-1080p` | Magi-2(次) | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `ty-minimaxh3` | MiniMax H3(次) | `2K` | 文本、图、音频参考 | [unified](#video-doubao-unified) |
 | `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | MiniMax H3V Pro(次) | `768p` / `2K` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
-| `tyw3-wan4.0-480p` / `tyw3-wan4.0-720p` / `tyw3-wan4.0-1080p` | HappyWan(Wan4.0) | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
+| `tyw3-wan4.0-480p` / `tyw3-wan4.0-720p` / `tyw3-wan4.0-1080p` | HappyWan（全参版） | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-happywan) |
+| `tyw3a-wan4.0-720p` / `tyw3a-wan4.0-1080p` | HappyWan（图音版） | `720p` / `1080p` | 文本、图、音频参考 | [unified](#video-doubao-happywan) |
+| `tyw3-wan4c-480p` / `tyw3-wan4c-720p` | HappyWan特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-happywan) |
+| `tyau-seed-audio-1.5` | 视频配音 Seed Audio 1.5 | 省略 | 一段视频，可附参考音频 | [视频配音](#video-doubao-视频配音) |
 
-`content` 族将分辨率写进 `model`；`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率；Wan VIP 也传物理分辨率 `720p` / `1080p`。
+Magi-2 的 `ty-magi2c-720p` 和 `ty-magi2c-1080p` 仅用于识别历史任务。
 
-两种格式均使用整数秒 `duration`；各模型的声音开关与特殊请求条件见 [unified](#video-doubao-unified)。
+生成视频时，`content` 族将分辨率写进 `model`，`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率。Wan VIP 也传物理分辨率 `720p` 或 `1080p`。
+
+两种生成格式均使用整数秒 `duration`。视频配音使用[独立请求体](#video-doubao-视频配音)，省略时长、比例和分辨率。
 
 比例使用 `ratio`（content）或 `aspect_ratio`（unified）：
 
@@ -490,7 +592,7 @@ POST /v1/videos
 GET /v1/videos/{id}
 ```
 
-1. 按 [请求体](#video-doubao) 提交 JSON；素材 URL 使用公网可访问的 HTTP(S) 地址。
+1. 按 [请求体](#video-doubao) 提交 JSON。素材使用公网 HTTP(S) 地址，配音素材仅用 HTTPS。
 2. HTTP `200` / `202` 后，从根对象或 `data` 中读取 `id`、`task_id`、`video_id`、`taskId`、`videoId`，保存任务 ID。
 3. 查询同一任务，按响应的 `Retry-After` 控制查询频率；查询超时或未知状态时保留 ID，以便后续重查。
 4. 成功状态并取得结果 URL 后才完成交付；失败时保留任务 ID 与错误信息。
@@ -499,7 +601,7 @@ GET /v1/videos/{id}
 
 ### 状态与结果
 
-响应有 `data` 对象时先读取它，否则读取根对象。状态兼容 `status` / `state`，进度兼容 `progress` / `percentage` / `percent`；还可回退到嵌套 `data` 或根对象的同名字段。
+先核对返回的任务 ID，忽略属于其他任务的结果。响应有 `data` 对象时先读取它，否则读取根对象。状态兼容 `status` / `state`，进度兼容 `progress` / `percentage` / `percent`。还可回退到嵌套 `data` 或根对象的同名字段。
 
 | 小写后的状态 | 含义 |
 | --- | --- |
@@ -516,13 +618,15 @@ GET /v1/videos/{id}
 2. 其 `content`、`detail`、`data`、`output` 内的 `video_url`、`url`、`result_url`、`resultUrl`。
 3. 根对象 `detail`、`output` 内的同类字段。
 
-`results` 为数组时保留全部有效 `results[*].url`。从最终 URL 下载产物；[ComfyUI 与 PSD](#comfyui) 按各自的媒体类型解析结果。
+Seed Audio 1.5 也可能只返回音频。没有视频地址时，依次读取当前对象的 `audio_url`、其 `data.audio_url` 和根对象的 `audio_url`。按下载内容识别音频或视频。
+
+`results` 为数组时保留全部有效 `results[*].url`。从最终 URL 下载产物，[ComfyUI 与 PSD](#comfyui) 按各自的媒体类型解析结果。
 
 <a name="video-doubao"></a>
 
 ## 视频请求体
 
-模型与任务查询见 [视频 API](#video-generation)，Base URL 与鉴权见 [接入准备](#quickstart)。以下 JSON 均提交到 `POST /v1/videos`；将示例 URL 替换为实际公网 HTTP(S) 素材地址。
+模型与任务查询见 [视频 API](#video-generation)，Base URL 与鉴权见 [接入准备](#quickstart)。以下 JSON 均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，配音素材必须使用 HTTPS。
 
 <a name="video-doubao-content"></a>
 
@@ -579,11 +683,9 @@ GET /v1/videos/{id}
 
 分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
 
-以下为参考项目采用的请求条件：O Flash1.2 的 `duration` 为 3–15 的整数，`aspect_ratio` 为 `"16:9"` / `"9:16"`；Magi-2 的 `duration` 为 5–30 的整数；H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
+O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` 或 `"9:16"`。H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
-按参考客户端的提交限制，SD2.5flash 特价和 SD2.5pro 特价各路由支持生成 5–30 秒，最多输入 10 张图、5 段视频、5 段音频，合计 20 项。
-
-按客户端校验，HappyWan 支持生成 5–45 秒，每次最多输入 50 张图、10 段视频、10 段音频，合计 70 项。参考视频每段 2–30 秒，共计最多 30 秒。参考音频每段 2–45 秒，共计最多 45 秒。两类素材分别累计，请求体中只传素材 URL。
+SD2.5flash 特价和 SD2.5pro 特价支持生成 5 至 30 秒，最多输入 10 张图、5 段视频、5 段音频，合计 20 项。
 
 ```json
 {
@@ -613,7 +715,21 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
 }
 ```
 
-下面的 HappyWan 请求同时使用图片、视频和音频参考。
+<a name="video-doubao-happywan"></a>
+
+#### HappyWan
+
+三个版本都用 `unified` 格式，生成时长为 5 至 45 秒。按[模型表](#video-generation-模型与输入)选择与 `resolution` 对应的完整 ID。下表列出每次提交的参考素材上限。
+
+| 版本 | 分辨率 | 图片 | 视频 | 音频 | 合计 | 计费单位 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 全参版 | `480p`、`720p`、`1080p` | 50 | 10 | 10 | 70 | 输出秒数 |
+| 图音版 | `720p`、`1080p` | 50 | 0 | 10 | 60 | 输出秒数 |
+| 特价版 | `480p`、`720p` | 50 | 10 | 10 | 70 | 次 |
+
+参考视频每段 2 至 30 秒，共计最多 30 秒。参考音频每段 2 至 45 秒，共计最多 45 秒。两类素材分别累计，请求体只传素材 URL。
+
+全参版示例同时使用图片、视频和音频。改用特价版 480p 时，只需将本例的 `model` 换为 `tyw3-wan4c-480p`。
 
 ```json
 {
@@ -628,6 +744,55 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
   "audio": true
 }
 ```
+
+图音版省略 `reference_videos`。有参考视频时选择全参版或特价版。
+
+```json
+{
+  "model": "tyw3a-wan4.0-720p",
+  "prompt": "保留咖啡杯的外观，镜头随音乐缓慢推近。",
+  "duration": 10,
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "reference_image_urls": ["https://example.com/product.png"],
+  "reference_audios": ["https://example.com/sound.mp3"],
+  "audio": true
+}
+```
+
+<a name="video-doubao-视频配音"></a>
+
+### 视频配音
+
+Seed Audio 1.5 使用 `tyau-seed-audio-1.5`。在 `reference_videos` 中传一段 4 至 120 秒的视频，可附最多 5 段参考音频，每段 2 至 30 秒。素材地址均须为公网 HTTPS URL。省略 `duration`、`resolution`、`aspect_ratio` 和 `audio`。
+
+提示词不能为空。`@1` 指视频，`@2` 起按顺序引用参考音频。提交时保留数字编号。计算长度时，将 `@1` 按 `@Video1`、`@2` 按 `@Audio1` 计入，以此类推。展开后最多 9,400 个字符。
+
+没有参考音频时，使用 `voice_translation`，指定中文并省略 `reference_audios`。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_translation",
+  "target_language": "zh",
+  "prompt": "为 @1 配中文旁白，语气自然，停顿与画面同步。",
+  "reference_videos": ["https://example.com/film.mp4"]
+}
+```
+
+提供参考音频时，使用 `voice_video`，省略 `target_language`。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_video",
+  "prompt": "为 @1 配音，旁白音色参考 @2。",
+  "reference_videos": ["https://example.com/film.mp4"],
+  "reference_audios": ["https://example.com/voice.wav"]
+}
+```
+
+用 `GET /v1/videos/{id}` 查询。任务成功后按[状态与结果](#video-generation-状态与结果)读取视频地址或单独的 `audio_url`。
 
 <a name="comfyui"></a>
 

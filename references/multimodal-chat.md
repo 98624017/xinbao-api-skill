@@ -43,7 +43,7 @@ POST /v1/chat/completions
 
 ## spft 视频理解
 
-该接口的兼容格式将视频 data URL 放入 `image_url.url`，并省略 `max_tokens`：
+使用公网视频 URL，省略 `max_tokens`。如需参考图，在同一 `content` 数组中另加 `image_url` 项。
 
 ```json
 {
@@ -53,15 +53,13 @@ POST /v1/chat/completions
     {
       "role": "user",
       "content": [
-        { "type": "image_url", "image_url": { "url": "data:video/mp4;base64,<BASE64_VIDEO>" } },
+        { "type": "video_url", "video_url": { "url": "https://example.com/clip.mp4" } },
         { "type": "text", "text": "按镜头描述这段视频。" }
       ]
     }
   ]
 }
 ```
-
-将 `<BASE64_VIDEO>` 替换为实际视频的 base64。
 
 ## 结果解析
 

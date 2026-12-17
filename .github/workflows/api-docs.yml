@@ -15,11 +15,34 @@ jobs:
   check:
     if: github.event_name != 'release'
     runs-on: ubuntu-latest
+    concurrency:
+      group: api-docs-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: python3 scripts/build_api_docs.py --check
+      - name: Render API.md
+        run: |
+          python3 -m pip install --target "$RUNNER_TEMP/doc-deps" markdown-it-py==4.0.0
+          PYTHONPATH="$RUNNER_TEMP/doc-deps" python3 scripts/render_api.py
+      - name: Publish doc.xinbao-ai.com
+        if: github.repository == '98624017/xinbao-api-skill' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_TOKEN: ${{ secrets.XINBAO_DOCS_PUBLISH_TOKEN }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "跳过已被更新的提交。"
+            exit 0
+          fi
+          printf 'Authorization: Bearer %s\n' "${PUBLISH_TOKEN:?}" | \
+            curl --silent --show-error --fail-with-body --max-time 60 \
+              -X PUT https://doc.xinbao-ai.com/ -H @- \
+              -H "X-Commit: $GITHUB_SHA" -H 'Content-Type: text/html' \
+              --data-binary @dist/index.html
 
   attach-guide:
     if: github.event_name == 'release'

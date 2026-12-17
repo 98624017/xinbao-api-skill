@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - 2026-12-17
+
+### 新增
+
+- [在线 API 文档](https://doc.xinbao-ai.com/) 随主分支更新，页首显示版本号、日期和 Skill 链接。
+- Seedream 5.5 新增两款 Office。常规 2K 选 `seedream-5.5`，三款中最便宜。需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，直接指定宽高，无 3K 档。
+- 全能图片3Vip 与全能图片3共用生图和高清放大请求格式。HappyWan 增加图音版和按次特价版。Seed Audio 1.5 支持视频配音。
+
 ## 0.3.0 - 2026-12-10
 
 ### 新增

@@ -1,15 +1,16 @@
 # 生图模型与参数
 
-Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seedream 请求见 [async-openai-image-tasks.md](async-openai-image-tasks.md)。前端别名用于查找对应模型，请求中的 `model` 使用 API 模型 ID。
+Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image 和 Seedream 把模型 ID 写入[请求体](async-openai-image-tasks.md)的 `model` 字段。
 
 ## 模型与输出参数
 
-| 模型 ID | 前端别名 | 输出参数 |
+| 模型 ID | 显示名称 | 输出参数 |
 | --- | --- | --- |
 | `gemini-3.1-flash-lite-image` | 全能图片2 lite | Gemini `imageConfig` |
 | `gemini-3.1-flash-image-preview` | 全能图片2 | Gemini `imageConfig` |
 | `gemini-nano-banana-2.1` | 全能图片2.1 | Gemini `imageConfig` |
-| `gemini-nano-banana-3` | 全能图片3 | Gemini `imageConfig`，另支持 `8K`、背景与思考强度 |
+| `gemini-nano-banana-3` | 全能图片3 | 支持 `8K`、背景、思考强度和[高清放大](async-image-tasks.md#高清放大) |
+| `gemini-nano-banana-3-vip` | 全能图片3Vip | 与全能图片3共用请求格式，使用独立模型 ID |
 | `gemini-3-pro-image-preview` | 全能图片Pro | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-vip` | 全能图片Pro Vip | Gemini `imageConfig` |
 | `gemini-3-pro-image-preview-svip` | 全能图片Pro Svip | Gemini `imageConfig` |
@@ -18,7 +19,9 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 | `gpt-image-2.6-sunburst-oai` | 全能图片G2.6 S OAI | `size`，`quality: low / medium / high` |
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
-| `seedream-5.5` | Seedream 5.5 | `size: 2K`，大写；`aspect_ratio` |
+| `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
+| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1K`、`2K`、`3K` |
+| `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
 
 各模型均可使用文本或参考图生成图片。模型可用性以当前账号的 API 响应为准。
 
@@ -27,12 +30,12 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 `generationConfig.imageConfig`：
 
 - `output: "url"`。
-- `imageSize: "1K" / "2K" / "4K"`。全能图片3 另支持 `"8K"`。
+- `imageSize` 可选 `1K`、`2K`、`4K`。全能图片3和全能图片3Vip 还支持 `8K`。
 - `aspectRatio`：`21:9`、`16:9`、`3:2`、`4:3`、`5:4`、`1:1`、`4:5`、`3:4`、`2:3`、`9:16`。
 
 ## GPT Image
 
-`size` 使用 `宽x高` 字符串。按上表用 `quality` 区分 Sunburst 的两条请求路由。GPT Image 静态图可输出透明 PNG。参考客户端已暂停新建 GIF。
+`size` 使用 `宽x高` 字符串。按上表用 `quality` 区分 Sunburst 的两条请求路由。GPT Image 静态图可输出透明 PNG，本指南仅提供静态图示例。
 
 常用 `size`：
 
@@ -51,4 +54,28 @@ Gemini 请求见 [async-image-tasks.md](async-image-tasks.md)，GPT Image／Seed
 
 ## Seedream
 
-两款均使用 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9` 或 `21:9`。在 `prompt` 末尾追加英文逗号和比例。Seedream 5.5 同时传 `aspect_ratio`。
+### Seedream 5.5 怎么选
+
+| 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
+| --- | --- | --- | --- | ---: |
+| 常规 2K，三款中最便宜 | [`seedream-5.5`](async-openai-image-tasks.md#seedream-55) | `2K` | 固定比例 | 12 |
+| 需要 3K 或 1K 预设 | [`seedream-5.5-office`](async-openai-image-tasks.md#固定比例) | `1K`、`2K`、`3K` | 固定比例 | 1K、2K 为 14.4，3K 为 21 |
+| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](async-openai-image-tasks.md#自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
+
+三款 Seedream 5.5 都无需在 `prompt` 末尾追加比例。普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。
+
+固定比例可选 `9:16`、`2:3`、`3:4`、`1:1`、`4:3`、`3:2`、`16:9`、`21:9`。不接受 `auto` 或 `9:21`。
+
+### Seedream 5.5 Office
+
+Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。Office 预设默认选 `2K` 和 `1:1`。
+
+需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
+
+自定义尺寸用小写 `x` 分隔宽高，须同时满足以下条件，边界值均有效。
+
+- 宽和高均为 1 至 8192 的整数。
+- 总像素为 921,600 至 8,294,400，即宽乘以高。
+- 宽高比为 `1:16` 至 `16:1`，如 `512x8192` 或 `8192x512`。
+
+这些限制只用于自定义尺寸。`3072x3072` 超出总像素上限。需要 3K 方图时，选 Office 的 `3K` 和 `1:1`。自定义尺寸统一按每张 14.4 积分估算，不按面积分档。

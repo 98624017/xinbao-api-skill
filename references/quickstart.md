@@ -11,7 +11,7 @@ GET 请求只需鉴权头。
 
 | 名称 | Base URL | 用途 |
 | --- | --- | --- |
-| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频、图片工具、PSD 分层 |
+| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频生成与配音、图片工具、PSD 分层 |
 | `ASYNC_BASE` | `https://async.xinbao-ai.com` | 异步生图与图片任务查询 |
 
 ## 端点
@@ -24,10 +24,10 @@ GET 请求只需鉴权头。
 | 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
 | 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
 | 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |
-| 视频、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
-| 视频、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
+| 视频生成与配音、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
+| 视频生成与配音、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
 
-异步生图与视频参考素材使用公网 HTTP(S) URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
+异步生图与视频生成的参考素材使用公网 HTTP(S) URL，视频配音只用公网 HTTPS URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
 
 ## 用 curl 提交 JSON
 

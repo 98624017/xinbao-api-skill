@@ -1,0 +1,166 @@
+{
+  "pricingCatalogRevision": 33,
+  "chat": {
+    "base": "MAIN_BASE",
+    "path": "/v1/chat/completions",
+    "models": {
+      "gemini-3-flash-c": {},
+      "gemini-3-pro-preview-c": {},
+      "spft": {"videoField": "video_url.url", "omit": ["max_tokens"]}
+    }
+  },
+  "geminiImage": {
+    "base": "ASYNC_BASE",
+    "path": "/v1beta/models/{model}:generateContent",
+    "models": {
+      "gemini-3.1-flash-lite-image": {"label": "全能图片2 lite"},
+      "gemini-3.1-flash-image-preview": {"label": "全能图片2"},
+      "gemini-nano-banana-2.1": {"label": "全能图片2.1"},
+      "gemini-nano-banana-3": {"label": "全能图片3", "creditsPerImage": {"1K": 9.6, "2K": 9.6, "4K": 9.6, "8K": 15.6}},
+      "gemini-nano-banana-3-vip": {"label": "全能图片3Vip", "creditsPerImage": {"1K": 13.2, "2K": 13.2, "4K": 13.2, "8K": 18}},
+      "gemini-3-pro-image-preview": {"label": "全能图片Pro"},
+      "gemini-3-pro-image-preview-vip": {"label": "全能图片Pro Vip"},
+      "gemini-3-pro-image-preview-svip": {"label": "全能图片Pro Svip"}
+    },
+    "imageSize": ["1K", "2K", "4K"],
+    "aspectRatio": ["21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16"],
+    "nanoBanana3": {
+      "modelIds": ["gemini-nano-banana-3", "gemini-nano-banana-3-vip"],
+      "imageSize": ["1K", "2K", "4K", "8K"],
+      "background": ["TRANSPARENT", "AUTO", "OPAQUE"],
+      "thinkingLevel": ["MINIMAL", "MEDIUM", "HIGH"],
+      "upscale": {
+        "task": "UPSCALE",
+        "imageSize": ["2K", "4K", "8K"],
+        "imageCount": 1,
+        "mimeType": ["image/jpeg", "image/png", "image/webp"],
+        "omit": ["text", "aspectRatio", "background", "thinkingConfig"]
+      }
+    }
+  },
+  "gptImage": {
+    "base": "ASYNC_BASE",
+    "path": "/v1/images/generations",
+    "models": {
+      "gpt-image-2.6": {"label": "全能图片G2.6", "omit": ["quality"]},
+      "gpt-image-2-oai": {"label": "全能图片G2 OAI", "quality": ["low", "medium", "high"]},
+      "gpt-image-2.6-sunburst-oai": {"label": "全能图片G2.6 S OAI", "quality": ["low", "medium", "high"]},
+      "gpt-image-2.6-sunburst-max-oai": {"label": "全能图片G2.6 S OAI", "quality": ["xhigh", "max"]}
+    }
+  },
+  "seedream": {
+    "base": "ASYNC_BASE",
+    "path": "/v1/images/generations",
+    "fixedFields": {"n": 1, "watermark": false, "response_format": "url"},
+    "required": ["model", "prompt", "size"],
+    "omit": ["quality", "ratio", "resolution"],
+    "maxReferenceImages": 6,
+    "presetRatios": ["9:16", "2:3", "3:4", "1:1", "4:3", "3:2", "16:9", "21:9"],
+    "models": {
+      "doubao-seedream-5-0": {
+        "label": "Seedream 5.0",
+        "size": ["2k", "4k"],
+        "promptSuffix": ",{ratio}",
+        "omit": ["aspect_ratio"]
+      },
+      "seedream-5.5": {
+        "label": "Seedream 5.5",
+        "selection": "常规 2K，三款 5.5 中最便宜",
+        "creditsPerImage": 12,
+        "size": ["2K"],
+        "promptSuffix": "",
+        "required": ["aspect_ratio"]
+      },
+      "seedream-5.5-office": {
+        "label": "Seedream 5.5 Office",
+        "selection": "固定比例，支持 3K",
+        "input": "preset",
+        "size": ["1K", "2K", "3K"],
+        "required": ["aspect_ratio"],
+        "defaults": {"size": "2K", "aspect_ratio": "1:1"},
+        "promptSuffix": "",
+        "maxPromptChars": 5000,
+        "creditsPerImage": {"1K": 14.4, "2K": 14.4, "3K": 21}
+      },
+      "seedream-5.5-office-size": {
+        "label": "Seedream 5.5 Office Size",
+        "selection": "自由比例，按像素指定宽高，无 3K 档",
+        "input": "customPixels",
+        "sizeFormat": "{width}x{height}",
+        "minEdge": 1,
+        "maxEdge": 8192,
+        "minPixels": 921600,
+        "maxPixels": 8294400,
+        "maxLongToShortRatio": 16,
+        "omit": ["aspect_ratio"],
+        "promptSuffix": "",
+        "maxPromptChars": 5000,
+        "creditsPerImage": 14.4
+      }
+    }
+  },
+  "video": {
+    "base": "MAIN_BASE",
+    "path": "/v1/videos",
+    "models": {
+      "seedance-2.0-480p": {"label": "全能视频S2", "format": "content"},
+      "seedance-2.0-720p": {"label": "全能视频S2", "format": "content"},
+      "seedance-2.0-fast-480p": {"label": "全能视频S2 Fast", "format": "content"},
+      "seedance-2.0-fast-720p": {"label": "全能视频S2 Fast", "format": "content"},
+      "seedance-2.5-480p": {"label": "全能视频S2.5", "format": "content"},
+      "seedance-2.5-720p": {"label": "全能视频S2.5", "format": "content"},
+      "ty25-seedanceflash-2.5-480p": {"label": "SD2.5flash特价", "format": "unified", "resolution": ["480p"]},
+      "ty25-seedanceflash-2.5-720p": {"label": "SD2.5flash特价", "format": "unified", "resolution": ["720p"]},
+      "ty25-seedance-2.5-480p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["480p"]},
+      "ty25-seedance-2.5-720p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["720p"]},
+      "ty25-seedance-2.5-1080p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["1080p"]},
+      "ty25-sd25proc-720p": {"label": "SD2.5pro特价(次)", "format": "unified", "resolution": ["720p"], "minReferenceImages": 1},
+      "ty-sd2fastc": {"label": "SD2.0fast特价(次)", "format": "unified", "resolution": ["480p", "720p"]},
+      "ty-sd2proc": {"label": "SD2.0pro特价(次)", "format": "unified", "resolution": ["480p", "720p"]},
+      "tyom-gemini-omni-1.2-flash-720p": {"label": "O Flash1.2(次)", "format": "unified", "resolution": ["720p"]},
+      "tyom-gemini-omni-1.2-flash-1080p": {"label": "O Flash1.2(次)", "format": "unified", "resolution": ["1080p"]},
+      "tyom-gemini-omni-1.2-flash-4k": {"label": "O Flash1.2(次)", "format": "unified", "resolution": ["4K"]},
+      "ty-minimaxh3": {"label": "MiniMax H3(次)", "format": "unified", "resolution": ["2K"]},
+      "tyh3-minimaxh3v-768p": {"label": "MiniMax H3V Pro(次)", "format": "unified", "resolution": ["768p"]},
+      "tyh3-minimaxh3v-2k": {"label": "MiniMax H3V Pro(次)", "format": "unified", "resolution": ["2K"]},
+      "tyw3-wan3.0-720p": {"label": "Wan3.0", "format": "unified", "resolution": ["720p"]},
+      "tyw3-wan3.0-1080p": {"label": "Wan3.0", "format": "unified", "resolution": ["1080p"]},
+      "tyw3-wan3.0vip-720p": {"label": "Wan3.0", "format": "unified", "resolution": ["720p"]},
+      "tyw3-wan3.0vip-1080p": {"label": "Wan3.0", "format": "unified", "resolution": ["1080p"]},
+      "tyw3-wan3c-720p": {"label": "Wan3.0特价(次)", "format": "unified", "resolution": ["720p"]},
+      "tyw3-wan4.0-480p": {"label": "HappyWan（全参版）", "format": "unified", "resolution": ["480p"], "creditsPerOutputSecond": 15},
+      "tyw3-wan4.0-720p": {"label": "HappyWan（全参版）", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 22.8},
+      "tyw3-wan4.0-1080p": {"label": "HappyWan（全参版）", "format": "unified", "resolution": ["1080p"], "creditsPerOutputSecond": 36},
+      "tyw3a-wan4.0-720p": {"label": "HappyWan（图音版）", "format": "unified", "resolution": ["720p"], "omit": ["reference_videos"], "creditsPerOutputSecond": 18},
+      "tyw3a-wan4.0-1080p": {"label": "HappyWan（图音版）", "format": "unified", "resolution": ["1080p"], "omit": ["reference_videos"], "creditsPerOutputSecond": 24},
+      "tyw3-wan4c-480p": {"label": "HappyWan特价(次)", "format": "unified", "resolution": ["480p"], "creditsPerCall": 300},
+      "tyw3-wan4c-720p": {"label": "HappyWan特价(次)", "format": "unified", "resolution": ["720p"], "creditsPerCall": 450},
+      "tyau-seed-audio-1.5": {
+        "label": "视频配音 Seed Audio 1.5",
+        "format": "dubbing",
+        "creditsPerCall": 144,
+        "httpsOnly": true,
+        "reference_videos": {"count": 1, "minSeconds": 4, "maxSeconds": 120},
+        "reference_audios": {"maxCount": 5, "minSeconds": 2, "maxSeconds": 30},
+        "maxExpandedPromptChars": 9400,
+        "withoutReferenceAudio": {"mode": "voice_translation", "target_language": "zh"},
+        "withReferenceAudio": {"mode": "voice_video"},
+        "omit": ["duration", "resolution", "aspect_ratio", "audio"],
+        "audioResultField": "audio_url"
+      }
+    }
+  },
+  "tools": {
+    "base": "MAIN_BASE",
+    "path": "/v1/videos",
+    "models": {
+      "gqfd": {"label": "高清放大"},
+      "yjqz": {"label": "一键去噪"},
+      "qwkt": {"label": "精准抠图"},
+      "tmkt": {"label": "透明抠图"},
+      "qndg": {"label": "全能打光"},
+      "sdsp": {"label": "深度视频"},
+      "layering-v2": {"label": "PSD 分层"}
+    }
+  }
+}

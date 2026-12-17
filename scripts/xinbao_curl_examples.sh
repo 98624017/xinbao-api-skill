@@ -12,20 +12,24 @@ Commands:
   chat
   async-image-submit
   async-nb3-submit
+  async-nb3-vip-submit
   async-gpt-image-submit
   async-gpt-image-oai-submit
   async-sunburst-image-submit
   async-seedream-submit
-  async-seedream-5-5-submit
+  async-seedream-5-5-submit              (2K, 三款中最便宜)
+  async-seedream-5-5-office-submit       (固定比例, 3K, 16:9)
+  async-seedream-5-5-office-size-submit  (自由比例, 750x8000, 无 3K 档)
   async-image-poll <task_id>
   async-image-batch-get <task_id> [task_id ...]  (1–100 IDs; requires jq)
   seedance-video
   sd-video
   minimax-video
   wan-video                   (Wan3.0)
-  happywan-video              (HappyWan / Wan4.0)
+  happywan-video              (HappyWan 全参版, 480p)
+  happywan-image-audio-video  (HappyWan 图音版, 720p)
+  happywan-special-video      (HappyWan 特价按次, 720p)
   omni-video                  (O Flash 1.2)
-  magi-video
   video-poll <task_id>
   comfyui
 
@@ -36,10 +40,12 @@ EOF
 
 case "${1:---help}" in
   -h|--help) usage; exit 0 ;;
-  chat|async-image-submit|async-nb3-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
+  magi-video) printf 'magi-video 示例已停用。请用 --help 查看可选的视频命令。\n' >&2; exit 2 ;;
+  chat|async-image-submit|async-nb3-submit|async-nb3-vip-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
   async-sunburst-image-submit|async-seedream-submit|async-seedream-5-5-submit|\
+  async-seedream-5-5-office-submit|async-seedream-5-5-office-size-submit|\
   async-image-poll|async-image-batch-get|seedance-video|sd-video|minimax-video|\
-  wan-video|happywan-video|omni-video|magi-video|video-poll|comfyui) ;;
+  wan-video|happywan-video|happywan-image-audio-video|happywan-special-video|omni-video|video-poll|comfyui) ;;
   *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -94,7 +100,7 @@ async_image_submit() {
 }
 
 async_nb3_submit() {
-  curl -sS "${ASYNC_BASE}/v1beta/models/gemini-nano-banana-3:generateContent" \
+  curl -sS "${ASYNC_BASE}/v1beta/models/$1:generateContent" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
@@ -173,9 +179,38 @@ async_seedream_5_5_submit() {
     -H 'Content-Type: application/json' \
     -d '{
       "model": "seedream-5.5",
-      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光。",
       "size": "2K",
       "aspect_ratio": "1:1",
+      "n": 1,
+      "watermark": false,
+      "response_format": "url"
+    }'
+}
+
+async_seedream_5_5_office_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "seedream-5.5-office",
+      "prompt": "生成横版咖啡海报，杯身居中，柔和自然光。",
+      "size": "3K",
+      "aspect_ratio": "16:9",
+      "n": 1,
+      "watermark": false,
+      "response_format": "url"
+    }'
+}
+
+async_seedream_5_5_office_size_submit() {
+  curl -sS "${ASYNC_BASE}/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "seedream-5.5-office-size",
+      "prompt": "生成咖啡杯商品详情长图，从上到下展示外观、釉色与杯底细节。",
+      "size": "750x8000",
       "n": 1,
       "watermark": false,
       "response_format": "url"
@@ -261,15 +296,16 @@ wan_video_create() {
 }
 
 happywan_video_create() {
+  local model="$1"
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "tyw3-wan4.0-480p",
+      "model": "'"$model"'",
       "prompt": "海边日出，镜头平稳向前推进，配以自然浪声。",
       "duration": 5,
       "aspect_ratio": "16:9",
-      "resolution": "480p",
+      "resolution": "'"${model##*-}"'",
       "audio": true
     }'
 }
@@ -284,20 +320,6 @@ omni_video_create() {
       "duration": 8,
       "resolution": "1080p",
       "aspect_ratio": "9:16",
-      "audio": true
-    }'
-}
-
-magi_video_create() {
-  curl -sS "${MAIN_BASE}/v1/videos" \
-    -H "$(auth_header)" \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "model": "ty-magi2c-1080p",
-      "prompt": "海边日出，镜头平稳向前推进，暖色自然光。",
-      "duration": 10,
-      "resolution": "1080p",
-      "aspect_ratio": "16:9",
       "audio": true
     }'
 }
@@ -336,21 +358,25 @@ comfyui_task_create() {
 case "${1:-}" in
   chat) chat_completion ;;
   async-image-submit) async_image_submit ;;
-  async-nb3-submit) async_nb3_submit ;;
+  async-nb3-submit) async_nb3_submit gemini-nano-banana-3 ;;
+  async-nb3-vip-submit) async_nb3_submit gemini-nano-banana-3-vip ;;
   async-gpt-image-submit) async_gpt_image_submit ;;
   async-gpt-image-oai-submit) async_gpt_image_oai_submit ;;
   async-sunburst-image-submit) async_sunburst_image_submit ;;
   async-seedream-submit) async_seedream_submit ;;
   async-seedream-5-5-submit) async_seedream_5_5_submit ;;
+  async-seedream-5-5-office-submit) async_seedream_5_5_office_submit ;;
+  async-seedream-5-5-office-size-submit) async_seedream_5_5_office_size_submit ;;
   async-image-poll) async_image_poll "${2:-}" ;;
   async-image-batch-get) shift; async_image_batch_get "$@" ;;
   seedance-video) seedance_video_create ;;
   sd-video) sd_video_create ;;
   minimax-video) minimax_video_create ;;
   wan-video) wan_video_create ;;
-  happywan-video) happywan_video_create ;;
+  happywan-video) happywan_video_create tyw3-wan4.0-480p ;;
+  happywan-image-audio-video) happywan_video_create tyw3a-wan4.0-720p ;;
+  happywan-special-video) happywan_video_create tyw3-wan4c-720p ;;
   omni-video) omni_video_create ;;
-  magi-video) magi_video_create ;;
   video-poll) video_poll "${2:-}" ;;
   comfyui) comfyui_task_create ;;
 esac
