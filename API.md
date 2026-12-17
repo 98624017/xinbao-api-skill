@@ -2,17 +2,13 @@
 
 # 心宝 API 接入参考
 
-版本 `v0.4.0` · `2026-12-17` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
+版本 `v0.4.1` · `2026-12-17` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
 
 ## 最近更新（Changelog）
 
 ### 新增
 
-- [在线 API 文档](https://doc.xinbao-ai.com/) 随主分支更新，页首显示版本号、日期和 Skill 链接。
-- Seedream 5.5 新增两款 Office。[普通版](#async-openai-image-tasks-seedream-55) 2K 最便宜，需要 3K 选 [Office](#async-openai-image-tasks-固定比例)，自由比例选 [Office Size](#async-openai-image-tasks-自定义尺寸)（无 3K 档）。[对比尺寸与积分](#image-models-seedream-55-怎么选)
-- [全能图片3Vip](#async-image-tasks-常规生图) 与全能图片3共用生图和[高清放大](#async-image-tasks-高清放大)请求格式。
-- HappyWan 新增[图音版](#video-doubao-happywan-图音版)和[按次特价版](#video-doubao-happywan-全参版与特价版)。
-- [Seed Audio 1.5](#video-doubao-视频配音) 支持视频配音。
+- Seed Audio 1.5 补齐视频配音、翻译配音、文本配音、视频音效和作曲的参数、示例与结果处理。[查看五种模式](#video-doubao-模式与参数)
 
 ## 目录
 
@@ -43,7 +39,7 @@ GET 请求只需鉴权头。
 
 | 名称 | Base URL | 用途 |
 | --- | --- | --- |
-| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频生成与配音、图片工具、PSD 分层 |
+| `MAIN_BASE` | `https://api.xinbao-ai.com` | 聊天、视频与音频生成、图片工具、PSD 分层 |
 | `ASYNC_BASE` | `https://async.xinbao-ai.com` | 异步生图与图片任务查询 |
 
 <a name="quickstart-端点"></a>
@@ -58,10 +54,10 @@ GET 请求只需鉴权头。
 | 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
 | 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
 | 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |
-| 视频生成与配音、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
-| 视频生成与配音、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
+| 视频与音频生成、图片工具、PSD 分层提交 | `MAIN_BASE` | `POST /v1/videos` |
+| 视频与音频生成、图片工具、PSD 分层查询 | `MAIN_BASE` | `GET /v1/videos/{id}` |
 
-异步生图与视频生成的参考素材使用公网 HTTP(S) URL，视频配音只用公网 HTTPS URL。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
+异步生图与视频生成的参考素材使用公网 HTTP(S) URL，Seed Audio 1.5 的素材使用公网 HTTPS 直链。提交响应中的相对 `polling_url`、`content_url` 按提交所用 Base URL 解析。`/v1/videos` 的结果类型由具体模型决定。
 
 <a name="quickstart-用-curl-提交-json"></a>
 
@@ -571,13 +567,13 @@ Base URL 与鉴权见 [接入准备](#quickstart)。下表按显示名称列出�
 | `tyw3-wan4.0-480p` / `tyw3-wan4.0-720p` / `tyw3-wan4.0-1080p` | HappyWan（全参版） | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-happywan) |
 | `tyw3a-wan4.0-720p` / `tyw3a-wan4.0-1080p` | HappyWan（图音版） | `720p` / `1080p` | 文本、图、音频参考 | [unified](#video-doubao-happywan) |
 | `tyw3-wan4c-480p` / `tyw3-wan4c-720p` | HappyWan特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-happywan) |
-| `tyau-seed-audio-1.5` | 视频配音 Seed Audio 1.5 | 省略 | 一段视频，可附参考音频 | [视频配音](#video-doubao-视频配音) |
+| `tyau-seed-audio-1.5` | Seed Audio 1.5 | 省略 | 按模式使用文本、视频和参考音频 | [五种音频模式](#video-doubao-模式与参数) |
 
 Magi-2 的 `ty-magi2c-720p` 和 `ty-magi2c-1080p` 仅用于识别历史任务。
 
 生成视频时，`content` 族将分辨率写进 `model`，`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率。Wan VIP 也传物理分辨率 `720p` 或 `1080p`。
 
-两种生成格式均使用整数秒 `duration`。视频配音使用[独立请求体](#video-doubao-视频配音)，省略时长、比例和分辨率。
+两种视频生成格式均使用整数秒 `duration`。Seed Audio 1.5 按 `mode` 决定是否传入视频、参考音频和时长。详见 [Seed Audio 1.5 请求体](#video-doubao-视频配音)。
 
 比例使用 `ratio`（content）或 `aspect_ratio`（unified）：
 
@@ -594,7 +590,7 @@ POST /v1/videos
 GET /v1/videos/{id}
 ```
 
-1. 按 [请求体](#video-doubao) 提交 JSON。素材使用公网 HTTP(S) 地址，配音素材仅用 HTTPS。
+1. 按 [请求体](#video-doubao) 提交 JSON。视频生成的素材使用公网 HTTP(S) 地址，Seed Audio 1.5 的素材使用公网 HTTPS 直链。
 2. HTTP `200` / `202` 后，从根对象或 `data` 中读取 `id`、`task_id`、`video_id`、`taskId`、`videoId`，保存任务 ID。
 3. 查询同一任务，按响应的 `Retry-After` 控制查询频率；查询超时或未知状态时保留 ID，以便后续重查。
 4. 成功状态并取得结果 URL 后才完成交付；失败时保留任务 ID 与错误信息。
@@ -620,7 +616,7 @@ GET /v1/videos/{id}
 2. 其 `content`、`detail`、`data`、`output` 内的 `video_url`、`url`、`result_url`、`resultUrl`。
 3. 根对象 `detail`、`output` 内的同类字段。
 
-Seed Audio 1.5 也可能只返回音频。没有视频地址时，依次读取当前对象的 `audio_url`、其 `data.audio_url` 和根对象的 `audio_url`。按下载内容识别音频或视频。
+Seed Audio 1.5 返回音轨，优先读取 `audio_url`。`metadata.media_type` 为 `audio` 时按音频播放。签名链接和兼容字段见 [音频结果](#video-doubao-音频结果)。
 
 `results` 为数组时保留全部有效 `results[*].url`。从最终 URL 下载产物，[ComfyUI 与 PSD](#comfyui) 按各自的媒体类型解析结果。
 
@@ -628,7 +624,7 @@ Seed Audio 1.5 也可能只返回音频。没有视频地址时，依次读取�
 
 ## 视频请求体
 
-模型与任务查询见 [视频 API](#video-generation)，Base URL 与鉴权见 [接入准备](#quickstart)。以下 JSON 均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，配音素材必须使用 HTTPS。
+模型与任务查询见 [视频 API](#video-generation)，Base URL 与鉴权见 [接入准备](#quickstart)。以下请求体均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，Seed Audio 1.5 的素材须使用 HTTPS。
 
 <a name="video-doubao-content"></a>
 
@@ -774,35 +770,230 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
 
 ### 视频配音
 
-Seed Audio 1.5 使用 `tyau-seed-audio-1.5`。在 `reference_videos` 中传一段 4 至 120 秒的视频，可附最多 5 段参考音频，每段 2 至 30 秒。素材地址均须为公网 HTTPS URL。省略 `duration`、`resolution`、`aspect_ratio` 和 `audio`。
+Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。视频相关任务需保留原视频，供预览和导出。
 
-提示词不能为空。`@1` 指视频，`@2` 起按顺序引用参考音频。提交时保留数字编号。计算长度时，将 `@1` 按 `@Video1`、`@2` 按 `@Audio1` 计入，以此类推。展开后最多 9,400 个字符。
+<a name="video-doubao-模式与参数"></a>
 
-没有参考音频时，使用 `voice_translation`，指定中文并省略 `reference_audios`。
+#### 模式与参数
 
-```json
-{
-  "model": "tyau-seed-audio-1.5",
-  "mode": "voice_translation",
-  "target_language": "zh",
-  "prompt": "为 @1 配中文旁白，语气自然，停顿与画面同步。",
-  "reference_videos": ["https://example.com/film.mp4"]
-}
-```
+`model` 和非空字符串 `prompt` 必填。提交时显式传入 `mode`，省略时默认为 `music`。没有可用素材时，可直接用[作曲示例](#video-doubao-作曲)联调。
 
-提供参考音频时，使用 `voice_video`，省略 `target_language`。
+| 功能与示例 | `mode` | `reference_videos` | `reference_audios` | `duration` |
+| --- | --- | --- | --- | --- |
+| [视频配音](#video-doubao-双人视频配音) | `voice_video` | 1 段 | 1 至 5 段 | 省略，跟随视频 |
+| [翻译配音](#video-doubao-翻译配音) | `voice_translation` | 1 段，含原始对白 | 省略 | 省略，跟随视频 |
+| [文本配音](#video-doubao-文本配音) | `voice_text` | 省略 | 1 至 5 段 | 2 至 120 秒，默认 120 秒 |
+| [视频音效](#video-doubao-视频音效) | `sound_fx` | 1 段 | 1 至 5 段 | 省略，跟随视频 |
+| [作曲](#video-doubao-作曲) | `music` | 省略 | 省略 | 2 至 180 秒，默认 180 秒 |
+
+素材使用生成期间可匿名读取的公网 HTTPS 直链。`reference_videos` 和 `reference_audios` 都是 URL 字符串数组，单个素材也用数组。兼容字段如下，同时传入同类字段时优先读取表中第一列。
+
+| 首选数组 | 兼容数组 | 兼容单值 |
+| --- | --- | --- |
+| `reference_videos` | `reference_video_urls` | `reference_video_url` |
+| `reference_audios` | `reference_audio_urls` | `reference_audio_url` |
+
+有视频时，`@1` 引用视频，`@2` 起按数组顺序引用参考音频。没有视频时，从 `@1` 开始引用第一段参考音频。提交时保留数字编号，服务端会展开为 `@Video1`、`@Audio1` 等。`prompt` 按展开后的文本计数，最多 9,400 个 Unicode 字符。
+
+文本配音和作曲使用整数 `duration` 指定目标秒数，也可使用兼容字段 `seconds`，如 `"seconds": "10"`。两者只传一个，实际时长以解码结果为准。跟随视频的模式直接省略这两个字段。仅翻译配音可传 `target_language`。省略 `size`、`resolution`、`aspect_ratio`、`audio`、图片字段和未使用的空字段。
+
+<a name="video-doubao-双人视频配音"></a>
+
+#### 双人视频配音
+
+准备一段 4 至 120 秒的视频，可静音或带原声。为两个角色各准备一段参考音频，每段 2 至 30 秒。以下以 16 秒视频为例，把地址换成真实素材，再将请求体保存为 UTF-8 编码的 `request.json`。
 
 ```json
 {
   "model": "tyau-seed-audio-1.5",
   "mode": "voice_video",
-  "prompt": "为 @1 配音，旁白音色参考 @2。",
-  "reference_videos": ["https://example.com/film.mp4"],
-  "reference_audios": ["https://example.com/voice.wav"]
+  "prompt": "给@1做普通话双人对白配音。左侧红衣女生用@2的音色，右侧蓝衣男生用@3的音色。只说引号内的台词，按画面开口顺序说话，语气自然，不加旁白、音乐或额外台词。\n[0.4-3.5s] 左侧红衣女生说：“外面下雨了，伞在哪里？”\n[4.4-7.5s] 右侧蓝衣男生说：“就在门口，蓝色的那把。”\n[8.4-11.5s] 左侧红衣女生说：“两张车票你都带了吗？”\n[12.4-15.5s] 右侧蓝衣男生说：“带了，我们三点出发。”",
+  "reference_videos": ["https://example.com/silent.mp4"],
+  "reference_audios": ["https://example.com/A.wav", "https://example.com/B.wav"]
 }
 ```
 
-用 `GET /v1/videos/{id}` 查询。任务成功后按[状态与结果](#video-generation-状态与结果)读取视频地址或单独的 `audio_url`。
+| 提示词引用 | 请求字段 | 用途 |
+| --- | --- | --- |
+| `@1` | `reference_videos[0]` | 原视频 |
+| `@2` | `reference_audios[0]` | 左侧红衣女生的音色 |
+| `@3` | `reference_audios[1]` | 右侧蓝衣男生的音色 |
+
+- 只附实际用到的音频，在提示词里说明各自用途。删除或调换音频后按最终顺序重排引用编号。
+- 同一角色用同一称呼。每句写明起止秒数、说话人和台词。时间标记用于引导开口，快速对白可能偏晚。
+- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。需严格静音的区间可在导出时静音。
+
+<a name="video-doubao-提交与查询"></a>
+
+#### 提交与查询
+
+将 `NEW_API_BASE` 设为 New API 服务根地址，例如 `https://api.xinbao-ai.com`，末尾省略 `/` 和 `/v1`。`NEW_API_KEY` 填有权调用该模型的令牌。创建和查询使用同一服务与令牌。
+
+```bash
+curl -sS -i "$NEW_API_BASE/v1/videos" \
+  -H "Authorization: Bearer $NEW_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @request.json
+```
+
+创建成功后立即保存 `id`。同一响应中的 `task_id` 与 `id` 相同。
+
+```json
+{
+  "id": "task_example",
+  "task_id": "task_example",
+  "object": "video",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+用原任务 ID 查询，建议每 5 秒查一次。客户端重启后可从已保存的 ID 恢复。
+
+```bash
+TASK_ID='task_example'
+curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
+  -H "Authorization: Bearer $NEW_API_KEY"
+```
+
+状态决定是否继续查询。`progress` 仅用于展示，任务失败时也可能为 100。
+
+| `status` | 客户端处理 |
+| --- | --- |
+| `queued` | 显示排队中，继续查询。 |
+| `in_progress` | 显示生成中，进度到 99 时继续等待。 |
+| `completed` | 取得有效音频链接后停止轮询。链接缺失时保留 ID 并重新查询。 |
+| `failed` | 停止轮询，读取 `error.message` 和 `error.code`。 |
+| `unknown` | 保留 ID 稍后再查。持续无法确认时提供手动刷新入口。 |
+
+<a name="video-doubao-音频结果"></a>
+
+#### 音频结果
+
+完成响应示例中的四个顶层地址字段都指向同一份音频。
+
+```json
+{
+  "id": "task_example",
+  "task_id": "task_example",
+  "object": "video",
+  "status": "completed",
+  "progress": 100,
+  "audio_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "video_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "result_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "metadata": {
+    "media_type": "audio",
+    "url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE"
+  }
+}
+```
+
+1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。`metadata.media_type` 为 `audio` 时使用音频播放器，即使 `object` 为 `video`。
+2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。直接请求该链接，省略 `/content` 后缀和 New API 令牌。需要长期保存时，在链接到期前下载。
+3. 按文件实际格式解码，时长以解码结果为准。翻译配音的地址即使以 `.mp3` 结尾，也可能返回 WAV。
+
+```bash
+curl -fsSL "$AUDIO_URL" -o result.audio
+```
+
+预览时将原视频静音，从相同时间点播放新音轨。导出时用新音轨替换原音轨。
+
+<a name="video-doubao-错误与重试"></a>
+
+#### 错误与重试
+
+先检查 HTTP 状态，再处理任务状态。JSON 错误可读顶层 `message` 和 `code`，也兼容 `error.message` 和 `error.code`。网关错误可能返回非 JSON 响应。
+
+| 场景 | 客户端处理 |
+| --- | --- |
+| 创建返回 `400` 或 `422`，明确为参数错误 | 核对模式、素材数量、编号和时长，修正后提交。 |
+| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 标为「受理未知」，保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
+| 已取得 ID，查询时断连、超时或遇到临时服务器错误 | 逐步延长查询间隔，只重试该 ID 的 GET 请求。 |
+| 收到 `401` 或 `403` | 核对令牌和模型访问权限。有 ID 时恢复权限后继续查询。 |
+| 任务进入 `failed` | 展示失败原因。缺少错误详情时保留任务 ID 供排查。 |
+
+<a name="video-doubao-其他请求示例"></a>
+
+#### 其他请求示例
+
+以下请求体可替换 `request.json`，共用上述提交、查询和下载步骤。
+
+<a name="video-doubao-单人视频配音"></a>
+
+##### 单人视频配音
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_video",
+  "prompt": "为@1制作一段清晰自然的旁白，参考@2的音色念出：“流动的色彩，点亮新的一天。”",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "reference_audios": ["https://example.com/voice.mp3"]
+}
+```
+
+<a name="video-doubao-翻译配音"></a>
+
+##### 翻译配音
+
+原视频需有清晰对白，建议时长 4 至 120 秒，宽和高各 300 至 6000 像素。`target_language` 默认为 `en`，语言代码区分大小写。
+
+`ar`、`zh`、`cs`、`da`、`nl`、`en`、`fil`、`fi`、`fr`、`de`、`el`、`hi`、`hu`、`id`、`it`、`ja`、`ko`、`ms`、`no`、`pl`、`pt-BR`、`pt-PT`、`ro`、`ru`、`es-MX`、`es-ES`、`sv`、`th`、`tr`、`vi` 均可用。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_translation",
+  "prompt": "把@1的英语旁白翻译成简体中文并用中文配音，保持原来节奏。",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "target_language": "zh"
+}
+```
+
+<a name="video-doubao-文本配音"></a>
+
+##### 文本配音
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_text",
+  "prompt": "参考@1的音色，用轻松自然的普通话说：“早安，今天的阳光刚刚好，一起去散步吧。”",
+  "reference_audios": ["https://example.com/voice.mp3"],
+  "duration": 6
+}
+```
+
+<a name="video-doubao-视频音效"></a>
+
+##### 视频音效
+
+在提示词里写明每段参考音频的声音，以及它对应的画面动作。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "sound_fx",
+  "prompt": "给@1制作音效。以@2的脚步声为音源，在画面中每次落脚时播放，脚步远去时逐渐减弱。",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "reference_audios": ["https://example.com/footsteps.wav"]
+}
+```
+
+<a name="video-doubao-作曲"></a>
+
+##### 作曲
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "music",
+  "prompt": "原创十秒音乐片头。轻快温暖的原声钢琴与木琴，节奏清晰，先由钢琴起句，木琴应答，最后一个和弦自然收尾。纯器乐。",
+  "duration": 10
+}
+```
 
 <a name="comfyui"></a>
 

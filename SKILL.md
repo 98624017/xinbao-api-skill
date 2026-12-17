@@ -1,6 +1,6 @@
 ---
 name: xinbao-api
-description: 调用心宝 Xinbao API 的接入参考，涵盖模型选择、多模态聊天、异步生图、Seedream 5.5 Office 自定义尺寸、高清放大、视频生成与配音、ComfyUI 和 PSD 分层。
+description: 调用心宝 Xinbao API 的接入参考，涵盖模型选择、多模态聊天、异步生图、Seedream 5.5 Office 自定义尺寸、高清放大、视频生成、Seed Audio 配音与作曲、ComfyUI 和 PSD 分层。
 ---
 
 # Xinbao API
@@ -19,7 +19,8 @@ description: 调用心宝 Xinbao API 的接入参考，涵盖模型选择、多�
 | GPT Image、Seedream 请求 | [async-openai-image-tasks.md](references/async-openai-image-tasks.md) |
 | 生图任务提交响应、查询与结果 | [async-tasks.md](references/async-tasks.md) |
 | 视频模型、请求与查询 | [video-generation.md](references/video-generation.md) |
-| HappyWan 素材限制、Seed Audio 视频配音 | [video-doubao.md](references/video-doubao.md) |
+| HappyWan 请求与素材限制 | [video-doubao.md](references/video-doubao.md#happywan) |
+| Seed Audio 1.5 配音、音效、作曲与音轨解析 | [五种音频模式](references/video-doubao.md#视频配音) |
 | 图片工具、深度视频、PSD 分层 | [comfyui.md](references/comfyui.md) |
 
 ## Seedream 5.5 怎么选

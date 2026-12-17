@@ -22,13 +22,13 @@ Base URL 与鉴权见 [接入准备](quickstart.md)。下表按显示名称列�
 | `tyw3-wan4.0-480p` / `tyw3-wan4.0-720p` / `tyw3-wan4.0-1080p` | HappyWan（全参版） | `480p` / `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#happywan) |
 | `tyw3a-wan4.0-720p` / `tyw3a-wan4.0-1080p` | HappyWan（图音版） | `720p` / `1080p` | 文本、图、音频参考 | [unified](video-doubao.md#happywan) |
 | `tyw3-wan4c-480p` / `tyw3-wan4c-720p` | HappyWan特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#happywan) |
-| `tyau-seed-audio-1.5` | 视频配音 Seed Audio 1.5 | 省略 | 一段视频，可附参考音频 | [视频配音](video-doubao.md#视频配音) |
+| `tyau-seed-audio-1.5` | Seed Audio 1.5 | 省略 | 按模式使用文本、视频和参考音频 | [五种音频模式](video-doubao.md#模式与参数) |
 
 Magi-2 的 `ty-magi2c-720p` 和 `ty-magi2c-1080p` 仅用于识别历史任务。
 
 生成视频时，`content` 族将分辨率写进 `model`，`unified` 族同时传对应的 `resolution`。`ty-sd2proc`、`ty-sd2fastc` 仅靠该字段区分分辨率。Wan VIP 也传物理分辨率 `720p` 或 `1080p`。
 
-两种生成格式均使用整数秒 `duration`。视频配音使用[独立请求体](video-doubao.md#视频配音)，省略时长、比例和分辨率。
+两种视频生成格式均使用整数秒 `duration`。Seed Audio 1.5 按 `mode` 决定是否传入视频、参考音频和时长。详见 [Seed Audio 1.5 请求体](video-doubao.md#视频配音)。
 
 比例使用 `ratio`（content）或 `aspect_ratio`（unified）：
 
@@ -43,7 +43,7 @@ POST /v1/videos
 GET /v1/videos/{id}
 ```
 
-1. 按 [请求体](video-doubao.md) 提交 JSON。素材使用公网 HTTP(S) 地址，配音素材仅用 HTTPS。
+1. 按 [请求体](video-doubao.md) 提交 JSON。视频生成的素材使用公网 HTTP(S) 地址，Seed Audio 1.5 的素材使用公网 HTTPS 直链。
 2. HTTP `200` / `202` 后，从根对象或 `data` 中读取 `id`、`task_id`、`video_id`、`taskId`、`videoId`，保存任务 ID。
 3. 查询同一任务，按响应的 `Retry-After` 控制查询频率；查询超时或未知状态时保留 ID，以便后续重查。
 4. 成功状态并取得结果 URL 后才完成交付；失败时保留任务 ID 与错误信息。
@@ -67,6 +67,6 @@ GET /v1/videos/{id}
 2. 其 `content`、`detail`、`data`、`output` 内的 `video_url`、`url`、`result_url`、`resultUrl`。
 3. 根对象 `detail`、`output` 内的同类字段。
 
-Seed Audio 1.5 也可能只返回音频。没有视频地址时，依次读取当前对象的 `audio_url`、其 `data.audio_url` 和根对象的 `audio_url`。按下载内容识别音频或视频。
+Seed Audio 1.5 返回音轨，优先读取 `audio_url`。`metadata.media_type` 为 `audio` 时按音频播放。签名链接和兼容字段见 [音频结果](video-doubao.md#音频结果)。
 
 `results` 为数组时保留全部有效 `results[*].url`。从最终 URL 下载产物，[ComfyUI 与 PSD](comfyui.md) 按各自的媒体类型解析结果。

@@ -1,6 +1,6 @@
 # 视频请求体
 
-模型与任务查询见 [视频 API](video-generation.md)，Base URL 与鉴权见 [接入准备](quickstart.md)。以下 JSON 均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，配音素材必须使用 HTTPS。
+模型与任务查询见 [视频 API](video-generation.md)，Base URL 与鉴权见 [接入准备](quickstart.md)。以下请求体均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，Seed Audio 1.5 的素材须使用 HTTPS。
 
 ## content
 
@@ -134,32 +134,205 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
 
 ## 视频配音
 
-Seed Audio 1.5 使用 `tyau-seed-audio-1.5`。在 `reference_videos` 中传一段 4 至 120 秒的视频，可附最多 5 段参考音频，每段 2 至 30 秒。素材地址均须为公网 HTTPS URL。省略 `duration`、`resolution`、`aspect_ratio` 和 `audio`。
+Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。视频相关任务需保留原视频，供预览和导出。
 
-提示词不能为空。`@1` 指视频，`@2` 起按顺序引用参考音频。提交时保留数字编号。计算长度时，将 `@1` 按 `@Video1`、`@2` 按 `@Audio1` 计入，以此类推。展开后最多 9,400 个字符。
+### 模式与参数
 
-没有参考音频时，使用 `voice_translation`，指定中文并省略 `reference_audios`。
+`model` 和非空字符串 `prompt` 必填。提交时显式传入 `mode`，省略时默认为 `music`。没有可用素材时，可直接用[作曲示例](#作曲)联调。
 
-```json
-{
-  "model": "tyau-seed-audio-1.5",
-  "mode": "voice_translation",
-  "target_language": "zh",
-  "prompt": "为 @1 配中文旁白，语气自然，停顿与画面同步。",
-  "reference_videos": ["https://example.com/film.mp4"]
-}
-```
+| 功能与示例 | `mode` | `reference_videos` | `reference_audios` | `duration` |
+| --- | --- | --- | --- | --- |
+| [视频配音](#双人视频配音) | `voice_video` | 1 段 | 1 至 5 段 | 省略，跟随视频 |
+| [翻译配音](#翻译配音) | `voice_translation` | 1 段，含原始对白 | 省略 | 省略，跟随视频 |
+| [文本配音](#文本配音) | `voice_text` | 省略 | 1 至 5 段 | 2 至 120 秒，默认 120 秒 |
+| [视频音效](#视频音效) | `sound_fx` | 1 段 | 1 至 5 段 | 省略，跟随视频 |
+| [作曲](#作曲) | `music` | 省略 | 省略 | 2 至 180 秒，默认 180 秒 |
 
-提供参考音频时，使用 `voice_video`，省略 `target_language`。
+素材使用生成期间可匿名读取的公网 HTTPS 直链。`reference_videos` 和 `reference_audios` 都是 URL 字符串数组，单个素材也用数组。兼容字段如下，同时传入同类字段时优先读取表中第一列。
+
+| 首选数组 | 兼容数组 | 兼容单值 |
+| --- | --- | --- |
+| `reference_videos` | `reference_video_urls` | `reference_video_url` |
+| `reference_audios` | `reference_audio_urls` | `reference_audio_url` |
+
+有视频时，`@1` 引用视频，`@2` 起按数组顺序引用参考音频。没有视频时，从 `@1` 开始引用第一段参考音频。提交时保留数字编号，服务端会展开为 `@Video1`、`@Audio1` 等。`prompt` 按展开后的文本计数，最多 9,400 个 Unicode 字符。
+
+文本配音和作曲使用整数 `duration` 指定目标秒数，也可使用兼容字段 `seconds`，如 `"seconds": "10"`。两者只传一个，实际时长以解码结果为准。跟随视频的模式直接省略这两个字段。仅翻译配音可传 `target_language`。省略 `size`、`resolution`、`aspect_ratio`、`audio`、图片字段和未使用的空字段。
+
+### 双人视频配音
+
+准备一段 4 至 120 秒的视频，可静音或带原声。为两个角色各准备一段参考音频，每段 2 至 30 秒。以下以 16 秒视频为例，把地址换成真实素材，再将请求体保存为 UTF-8 编码的 `request.json`。
 
 ```json
 {
   "model": "tyau-seed-audio-1.5",
   "mode": "voice_video",
-  "prompt": "为 @1 配音，旁白音色参考 @2。",
-  "reference_videos": ["https://example.com/film.mp4"],
-  "reference_audios": ["https://example.com/voice.wav"]
+  "prompt": "给@1做普通话双人对白配音。左侧红衣女生用@2的音色，右侧蓝衣男生用@3的音色。只说引号内的台词，按画面开口顺序说话，语气自然，不加旁白、音乐或额外台词。\n[0.4-3.5s] 左侧红衣女生说：“外面下雨了，伞在哪里？”\n[4.4-7.5s] 右侧蓝衣男生说：“就在门口，蓝色的那把。”\n[8.4-11.5s] 左侧红衣女生说：“两张车票你都带了吗？”\n[12.4-15.5s] 右侧蓝衣男生说：“带了，我们三点出发。”",
+  "reference_videos": ["https://example.com/silent.mp4"],
+  "reference_audios": ["https://example.com/A.wav", "https://example.com/B.wav"]
 }
 ```
 
-用 `GET /v1/videos/{id}` 查询。任务成功后按[状态与结果](video-generation.md#状态与结果)读取视频地址或单独的 `audio_url`。
+| 提示词引用 | 请求字段 | 用途 |
+| --- | --- | --- |
+| `@1` | `reference_videos[0]` | 原视频 |
+| `@2` | `reference_audios[0]` | 左侧红衣女生的音色 |
+| `@3` | `reference_audios[1]` | 右侧蓝衣男生的音色 |
+
+- 只附实际用到的音频，在提示词里说明各自用途。删除或调换音频后按最终顺序重排引用编号。
+- 同一角色用同一称呼。每句写明起止秒数、说话人和台词。时间标记用于引导开口，快速对白可能偏晚。
+- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。需严格静音的区间可在导出时静音。
+
+### 提交与查询
+
+将 `NEW_API_BASE` 设为 New API 服务根地址，例如 `https://api.xinbao-ai.com`，末尾省略 `/` 和 `/v1`。`NEW_API_KEY` 填有权调用该模型的令牌。创建和查询使用同一服务与令牌。
+
+```bash
+curl -sS -i "$NEW_API_BASE/v1/videos" \
+  -H "Authorization: Bearer $NEW_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @request.json
+```
+
+创建成功后立即保存 `id`。同一响应中的 `task_id` 与 `id` 相同。
+
+```json
+{
+  "id": "task_example",
+  "task_id": "task_example",
+  "object": "video",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+用原任务 ID 查询，建议每 5 秒查一次。客户端重启后可从已保存的 ID 恢复。
+
+```bash
+TASK_ID='task_example'
+curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
+  -H "Authorization: Bearer $NEW_API_KEY"
+```
+
+状态决定是否继续查询。`progress` 仅用于展示，任务失败时也可能为 100。
+
+| `status` | 客户端处理 |
+| --- | --- |
+| `queued` | 显示排队中，继续查询。 |
+| `in_progress` | 显示生成中，进度到 99 时继续等待。 |
+| `completed` | 取得有效音频链接后停止轮询。链接缺失时保留 ID 并重新查询。 |
+| `failed` | 停止轮询，读取 `error.message` 和 `error.code`。 |
+| `unknown` | 保留 ID 稍后再查。持续无法确认时提供手动刷新入口。 |
+
+### 音频结果
+
+完成响应示例中的四个顶层地址字段都指向同一份音频。
+
+```json
+{
+  "id": "task_example",
+  "task_id": "task_example",
+  "object": "video",
+  "status": "completed",
+  "progress": 100,
+  "audio_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "video_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "result_url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE",
+  "metadata": {
+    "media_type": "audio",
+    "url": "https://example.com/result.mp3?exp=EXPIRES&sig=SIGNATURE"
+  }
+}
+```
+
+1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。`metadata.media_type` 为 `audio` 时使用音频播放器，即使 `object` 为 `video`。
+2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。直接请求该链接，省略 `/content` 后缀和 New API 令牌。需要长期保存时，在链接到期前下载。
+3. 按文件实际格式解码，时长以解码结果为准。翻译配音的地址即使以 `.mp3` 结尾，也可能返回 WAV。
+
+```bash
+curl -fsSL "$AUDIO_URL" -o result.audio
+```
+
+预览时将原视频静音，从相同时间点播放新音轨。导出时用新音轨替换原音轨。
+
+### 错误与重试
+
+先检查 HTTP 状态，再处理任务状态。JSON 错误可读顶层 `message` 和 `code`，也兼容 `error.message` 和 `error.code`。网关错误可能返回非 JSON 响应。
+
+| 场景 | 客户端处理 |
+| --- | --- |
+| 创建返回 `400` 或 `422`，明确为参数错误 | 核对模式、素材数量、编号和时长，修正后提交。 |
+| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 标为「受理未知」，保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
+| 已取得 ID，查询时断连、超时或遇到临时服务器错误 | 逐步延长查询间隔，只重试该 ID 的 GET 请求。 |
+| 收到 `401` 或 `403` | 核对令牌和模型访问权限。有 ID 时恢复权限后继续查询。 |
+| 任务进入 `failed` | 展示失败原因。缺少错误详情时保留任务 ID 供排查。 |
+
+### 其他请求示例
+
+以下请求体可替换 `request.json`，共用上述提交、查询和下载步骤。
+
+#### 单人视频配音
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_video",
+  "prompt": "为@1制作一段清晰自然的旁白，参考@2的音色念出：“流动的色彩，点亮新的一天。”",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "reference_audios": ["https://example.com/voice.mp3"]
+}
+```
+
+#### 翻译配音
+
+原视频需有清晰对白，建议时长 4 至 120 秒，宽和高各 300 至 6000 像素。`target_language` 默认为 `en`，语言代码区分大小写。
+
+`ar`、`zh`、`cs`、`da`、`nl`、`en`、`fil`、`fi`、`fr`、`de`、`el`、`hi`、`hu`、`id`、`it`、`ja`、`ko`、`ms`、`no`、`pl`、`pt-BR`、`pt-PT`、`ro`、`ru`、`es-MX`、`es-ES`、`sv`、`th`、`tr`、`vi` 均可用。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_translation",
+  "prompt": "把@1的英语旁白翻译成简体中文并用中文配音，保持原来节奏。",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "target_language": "zh"
+}
+```
+
+#### 文本配音
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "voice_text",
+  "prompt": "参考@1的音色，用轻松自然的普通话说：“早安，今天的阳光刚刚好，一起去散步吧。”",
+  "reference_audios": ["https://example.com/voice.mp3"],
+  "duration": 6
+}
+```
+
+#### 视频音效
+
+在提示词里写明每段参考音频的声音，以及它对应的画面动作。
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "sound_fx",
+  "prompt": "给@1制作音效。以@2的脚步声为音源，在画面中每次落脚时播放，脚步远去时逐渐减弱。",
+  "reference_videos": ["https://example.com/clip.mp4"],
+  "reference_audios": ["https://example.com/footsteps.wav"]
+}
+```
+
+#### 作曲
+
+```json
+{
+  "model": "tyau-seed-audio-1.5",
+  "mode": "music",
+  "prompt": "原创十秒音乐片头。轻快温暖的原声钢琴与木琴，节奏清晰，先由钢琴起句，木琴应答，最后一个和弦自然收尾。纯器乐。",
+  "duration": 10
+}
+```

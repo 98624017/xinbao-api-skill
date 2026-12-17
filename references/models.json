@@ -136,17 +136,56 @@
       "tyw3-wan4c-480p": {"label": "HappyWan特价(次)", "format": "unified", "resolution": ["480p"], "creditsPerCall": 300},
       "tyw3-wan4c-720p": {"label": "HappyWan特价(次)", "format": "unified", "resolution": ["720p"], "creditsPerCall": 450},
       "tyau-seed-audio-1.5": {
-        "label": "视频配音 Seed Audio 1.5",
+        "label": "Seed Audio 1.5",
         "format": "dubbing",
         "creditsPerCall": 144,
         "httpsOnly": true,
-        "reference_videos": {"count": 1, "minSeconds": 4, "maxSeconds": 120},
-        "reference_audios": {"maxCount": 5, "minSeconds": 2, "maxSeconds": 30},
+        "required": ["model", "prompt"],
+        "defaultMode": "music",
         "maxExpandedPromptChars": 9400,
-        "withoutReferenceAudio": {"mode": "voice_translation", "target_language": "zh"},
-        "withReferenceAudio": {"mode": "voice_video"},
-        "omit": ["duration", "resolution", "aspect_ratio", "audio"],
-        "audioResultField": "audio_url"
+        "aliases": {
+          "reference_videos": ["reference_video_urls", "reference_video_url"],
+          "reference_audios": ["reference_audio_urls", "reference_audio_url"],
+          "duration": ["seconds"]
+        },
+        "omit": ["size", "resolution", "aspect_ratio", "audio", "image", "image_url", "image_urls", "reference_image_urls"],
+        "modes": {
+          "voice_video": {
+            "label": "视频配音",
+            "reference_videos": {"count": 1, "minSeconds": 4, "maxSeconds": 120},
+            "reference_audios": {"minCount": 1, "maxCount": 5, "minSeconds": 2, "maxSeconds": 30},
+            "omit": ["duration", "seconds", "target_language"]
+          },
+          "voice_translation": {
+            "label": "翻译配音",
+            "reference_videos": {"count": 1, "requiresSpeech": true, "recommendedSeconds": [4, 120], "minEdge": 300, "maxEdge": 6000},
+            "target_language": {
+              "default": "en",
+              "values": ["ar", "zh", "cs", "da", "nl", "en", "fil", "fi", "fr", "de", "el", "hi", "hu", "id", "it", "ja", "ko", "ms", "no", "pl", "pt-BR", "pt-PT", "ro", "ru", "es-MX", "es-ES", "sv", "th", "tr", "vi"]
+            },
+            "omit": ["reference_audios", "duration", "seconds"]
+          },
+          "voice_text": {
+            "label": "文本配音",
+            "reference_audios": {"minCount": 1, "maxCount": 5},
+            "duration": {"minSeconds": 2, "maxSeconds": 120, "defaultSeconds": 120},
+            "omit": ["reference_videos", "target_language"]
+          },
+          "sound_fx": {
+            "label": "视频音效",
+            "reference_videos": {"count": 1},
+            "reference_audios": {"minCount": 1, "maxCount": 5},
+            "omit": ["duration", "seconds", "target_language"]
+          },
+          "music": {
+            "label": "作曲",
+            "duration": {"minSeconds": 2, "maxSeconds": 180, "defaultSeconds": 180},
+            "omit": ["reference_videos", "reference_audios", "target_language"]
+          }
+        },
+        "audioResultField": "audio_url",
+        "audioResultFallbacks": ["url", "video_url", "result_url", "metadata.url"],
+        "resultMediaType": "audio"
       }
     }
   },
