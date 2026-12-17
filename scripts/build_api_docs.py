@@ -106,13 +106,22 @@ def build_document(read, reference_names):
         body = edit_prose(source, lambda text: HEADING.sub(shift_heading, text))
         chapters[name] = (title[2], body)
 
+    def changelog_link(match):
+        label, url = match.groups()
+        if not url.startswith(f"{OUTPUT}#"):
+            return match[0]
+        fragment = urlsplit(url).fragment
+        if unquote(fragment) not in anchors.values():
+            raise ValueError(f"CHANGELOG.md 的链接 {url} 没有对应章节")
+        return f"[{label}](#{fragment})"
+
     version_label = "未发布草稿，基于" if draft else "版本"
     contents = [
         "<!-- 由 python3 scripts/build_api_docs.py 生成。 -->",
         "# 心宝 API 接入参考",
         f"{version_label} `v{version}` · `{released_on}` · [Skill (skills.sh)]({SKILL_URL})",
         "## 最近更新（Changelog）",
-        entry[2].strip(),
+        edit_prose(entry[2].strip(), lambda text: LINK.sub(changelog_link, text)),
         "## 目录",
         "\n".join(f"- [{title}](#{anchors[name, '']})" for name, (title, _) in chapters.items()),
     ]

@@ -5,8 +5,10 @@
 ### 新增
 
 - [在线 API 文档](https://doc.xinbao-ai.com/) 随主分支更新，页首显示版本号、日期和 Skill 链接。
-- Seedream 5.5 新增两款 Office。常规 2K 选 `seedream-5.5`，三款中最便宜。需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，直接指定宽高，无 3K 档。
-- 全能图片3Vip 与全能图片3共用生图和高清放大请求格式。HappyWan 增加图音版和按次特价版。Seed Audio 1.5 支持视频配音。
+- Seedream 5.5 新增两款 Office。[普通版](API.md#async-openai-image-tasks-seedream-55) 2K 最便宜，需要 3K 选 [Office](API.md#async-openai-image-tasks-固定比例)，自由比例选 [Office Size](API.md#async-openai-image-tasks-自定义尺寸)（无 3K 档）。[对比尺寸与积分](API.md#image-models-seedream-55-怎么选)
+- [全能图片3Vip](API.md#async-image-tasks-常规生图) 与全能图片3共用生图和[高清放大](API.md#async-image-tasks-高清放大)请求格式。
+- HappyWan 新增[图音版](API.md#video-doubao-happywan-图音版)和[按次特价版](API.md#video-doubao-happywan-全参版与特价版)。
+- [Seed Audio 1.5](API.md#video-doubao-视频配音) 支持视频配音。
 
 ## 0.3.0 - 2026-12-10
 

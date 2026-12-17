@@ -25,7 +25,8 @@ export default {
       'Cache-Control': 'no-cache',
       'ETag': '"' + metadata.commit + '"'
     }
-    if (request.headers.get('If-None-Match') === headers.ETag) return new Response(null, { status: 304, headers })
+    const cached = request.headers.get('If-None-Match')?.replace(/^W\//, '')
+    if (cached === headers.ETag) return new Response(null, { status: 304, headers })
     return new Response(request.method === 'HEAD' ? null : value, { headers })
   }
 }
