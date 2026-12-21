@@ -4,7 +4,7 @@
 
 - 开发者可阅读[在线文档](https://doc.xinbao-ai.com/)或单文件 [API.md](API.md)。
 - Agent 从 [SKILL.md](SKILL.md) 按能力读取参考页。
-- 程序可读取 [models.json](references/models.json)。各接口组的 `base` 对应[接入入口](references/quickstart.md)中的地址，`path` 为提交路径，`models` 的键是实际请求 ID。部分模型还列出参数限制和 `pricingCatalogRevision` 对应的参考积分。未列价格不代表免费。
+- 程序可读取模型索引。各接口组的 `base` 对应接入入口中的地址，`path` 为提交路径，`models` 的键是实际请求 ID。`legacy: true` 标记旧集成使用的 ID。部分模型还列出参数限制和 `pricingCatalogRevision` 对应的参考积分。提交参考视频时如有 `referenceVideoCredits`，按此单价乘以输出秒数。[模型索引](references/models.json) · [接入入口](references/quickstart.md)
 
 ## 安装与更新
 
@@ -23,7 +23,7 @@ npx skills update xinbao-api
 | 需要 3K | `seedream-5.5-office` | 固定比例，1K、2K、3K |
 | 自由比例或指定宽高 | `seedream-5.5-office-size` | 自定义像素，无 3K 档 |
 
-三款 5.5 都无需在提示词末尾追加比例。固定比例用 `aspect_ratio`，自定义宽高用 `size`。查看[尺寸限制与参考积分](references/image-models.md#seedream-55-怎么选)和[请求示例](references/async-openai-image-tasks.md#seedream-55)。
+固定比例用 `aspect_ratio`，自定义宽高用 `size`。[尺寸限制与参考积分](references/image-models.md#seedream-55-怎么选) · [请求示例](references/async-openai-image-tasks.md#seedream-55)
 
 ## curl 示例
 
@@ -34,6 +34,7 @@ bash scripts/xinbao_curl_examples.sh async-nb3-submit
 bash scripts/xinbao_curl_examples.sh async-seedream-5-5-submit              # 普通版 2K
 bash scripts/xinbao_curl_examples.sh async-seedream-5-5-office-submit       # 预设 3K、16:9
 bash scripts/xinbao_curl_examples.sh async-seedream-5-5-office-size-submit  # 自定义 750x8000
+bash scripts/xinbao_curl_examples.sh seedance-office-video
 bash scripts/xinbao_curl_examples.sh happywan-video
 bash scripts/xinbao_curl_examples.sh async-image-batch-get img_a img_b
 ```
@@ -44,7 +45,9 @@ bash scripts/xinbao_curl_examples.sh async-image-batch-get img_a img_b
 
 修改 API 说明时，将这次的概要写入 `CHANGELOG.md` 顶部的「未发布」条目。已有该条目时，替换其中的概要。发布时将条目标题改为版本和日期。`API.md` 在目录前展示第一条更新记录。
 
-模型变化时同步维护 `references/models.json`、对应参考页和 curl 模板。修改 `references/`、`CHANGELOG.md` 或 `VERSION` 后，用 Python 3 生成 `API.md`，再将生成的文档与源文件一起提交。
+现行模型变化时同步维护 `references/models.json`、对应参考页和 curl 模板。旧 S2 和全能图片2 lite 保留兼容标记与迁移说明，停止日常维护。[旧 S2 迁移](references/video-generation.md#旧-s2-迁移) · [全能图片2 lite 迁移](references/image-models.md#全能图片2-lite-迁移)
+
+修改 `references/`、`CHANGELOG.md` 或 `VERSION` 后，用 Python 3 生成 `API.md`，再将生成的文档与源文件一起提交。
 
 ```bash
 python3 scripts/build_api_docs.py

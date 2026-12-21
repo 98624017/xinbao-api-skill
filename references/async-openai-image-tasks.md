@@ -61,12 +61,12 @@ POST /v1/images/generations
 
 ## Seedream 5.5
 
-Seedream 5.5 系列的 `prompt` 只写画面描述或编辑指令，无需追加比例。普通版的 `size` 固定为大写 `2K`，用 `aspect_ratio` 指定比例。
+普通版的 `size` 固定为大写 `2K`，用 `aspect_ratio` 指定比例。以下示例沿用客户端写法，在 `prompt` 末尾附加英文逗号和比例。
 
 ```json
 {
   "model": "seedream-5.5",
-  "prompt": "生成产品海报，保留包装细节，背景简洁。",
+  "prompt": "生成产品海报，保留包装细节，背景简洁,9:16",
   "response_format": "url",
   "n": 1,
   "size": "2K",
@@ -78,7 +78,7 @@ Seedream 5.5 系列的 `prompt` 只写画面描述或编辑指令，无需追加
 
 ## Seedream 5.5 Office
 
-按[预设与自定义尺寸规则](image-models.md#seedream-55-office)选择请求。两种写法都省略 `resolution` 和 `ratio`。
+Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种请求均省略 `resolution` 和 `ratio`。[Office 参数](image-models.md#seedream-55-office)
 
 ### 固定比例
 
@@ -99,7 +99,17 @@ Seedream 5.5 系列的 `prompt` 只写画面描述或编辑指令，无需追加
 
 ### 自定义尺寸
 
-`seedream-5.5-office-size` 只接受像素尺寸，省略 `aspect_ratio`。以下请求生成一张宽 750 像素、高 8000 像素的长图。
+`seedream-5.5-office-size` 用 `size` 指定像素宽高，以小写 `x` 分隔。请求省略 `aspect_ratio`。尺寸须同时满足三项限制，均包含边界值。
+
+| 校验项 | 支持范围 |
+| --- | --- |
+| 宽和高 | 各为 1 至 8192 的整数 |
+| 总像素（宽 × 高） | 921,600 至 8,294,400 |
+| 宽高比 | `1:16` 至 `16:1` |
+
+`1280x720` 达到总像素下限，`2880x2880` 和 `3840x2160` 达到上限。`512x8192` 和 `8192x512` 达到宽高比边界。`3072x3072` 超出总像素上限。需要 3K 方图时，选 Office 的 `3K` 和 `1:1` 预设。
+
+以下请求使用 `750x8000` 生成商品详情长图。
 
 ```json
 {

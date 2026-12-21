@@ -2,42 +2,6 @@
 
 模型与任务查询见 [视频 API](video-generation.md)，Base URL 与鉴权见 [接入准备](quickstart.md)。以下请求体均提交到 `POST /v1/videos`。将示例 URL 替换为公网素材地址，Seed Audio 1.5 的素材须使用 HTTPS。
 
-## content
-
-用于 `seedance-2.0-*`、`seedance-2.0-fast-*`、`seedance-2.5-*`，精确 ID 见模型表。字段为 `model`、`prompt`、整数秒 `duration`、比例字符串 `ratio`、布尔值 `generate_audio`、数组 `content`。
-
-`content` 按图 → 视频 → 音频 → 文本排列，同类素材保持顺序：
-
-| 素材 | `type` / `role` | URL 字段 | `subject_type` |
-| --- | --- | --- | --- |
-| 图片 | `image_url` / `reference_image` | `image_url: { "url": "…" }` | `generic` 或真人参考的 `person` |
-| 视频 | `video_url` / `reference_video` | `video_url: { "url": "…" }` | 通常省略；真人参考用 `person` |
-| 音频 | `audio_url` / `reference_audio` | `audio_url: { "url": "…" }` | 省略 |
-| 文本 | `text`，省略 `role` | `text: "提示词"` | 省略 |
-
-```json
-{
-  "model": "seedance-2.0-fast-720p",
-  "prompt": "保持产品外观，镜头缓慢推近。",
-  "duration": 10,
-  "ratio": "16:9",
-  "generate_audio": true,
-  "content": [
-    { "type": "image_url", "role": "reference_image", "subject_type": "generic", "image_url": { "url": "https://example.com/product.png" } },
-    { "type": "text", "text": "保持产品外观，镜头缓慢推近。" }
-  ]
-}
-```
-
-纯文生只保留文本项。首尾帧模式改用以下图片项，再追加文本项；首帧必选，尾帧可选，省略 `subject_type`：
-
-```json
-[
-  { "type": "image_url", "role": "first_frame", "image_url": { "url": "https://example.com/first.png" } },
-  { "type": "image_url", "role": "last_frame", "image_url": { "url": "https://example.com/last.png" } }
-]
-```
-
 ## unified
 
 本节适用于模型表中标为 unified 的路由。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。[模型表](video-generation.md)
@@ -46,24 +10,26 @@
 | --- | --- |
 | `reference_image_urls` | 图片 URL 字符串数组 |
 | `reference_videos` | 视频 URL 字符串数组 |
-| `reference_audios` | 音频 URL 字符串数组；O Flash1.2 省略 |
-| `audio` | 控制生成声音的布尔值；`ty-minimaxh3`、`tyh3-*` 省略 |
+| `reference_audios` | 音频 URL 字符串数组，O Flash1.2 省略 |
+| `audio` | 控制生成声音的布尔值，MiniMax H3、H3V 和可灵 4.5 省略 |
 
-空素材数组省略；纯文生省略全部参考字段。各类素材是否支持按模型表选择。`ty25-sd25proc-720p` 使用含 `reference_image_urls` 的图参考请求体。
+参考数组只传公网 HTTP(S) URL，保持各类素材的原顺序。按模型表选择支持的素材，省略空数组。纯文生省略全部参考字段。
 
 分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
 
 O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` 或 `"9:16"`。H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
-SD2.5flash 特价和 SD2.5pro 特价支持生成 5 至 30 秒，最多输入 10 张图、5 段视频、5 段音频，合计 20 项。
+### 全能视频 SD 示例
+
+以下请求使用全能官 SD2.5 的 `720p` 路由，提交图、视频和音频参考。SD 特价使用相同的字段，按选定 ID 和素材限制配对分辨率。[官方 SD 与特价模型表](video-generation.md#模型与输入)
 
 ```json
 {
-  "model": "ty25-seedance-2.5-480p",
+  "model": "ty25-sd-2.5-office-720p",
   "prompt": "保持参考图中的产品，参考视频运镜与音频生成广告片。",
-  "duration": 5,
+  "duration": 10,
   "aspect_ratio": "9:16",
-  "resolution": "480p",
+  "resolution": "720p",
   "reference_image_urls": ["https://example.com/product.png"],
   "reference_videos": ["https://example.com/motion.mp4"],
   "reference_audios": ["https://example.com/sound.mp3"],
@@ -71,7 +37,9 @@ SD2.5flash 特价和 SD2.5pro 特价支持生成 5 至 30 秒，最多输入 10 
 }
 ```
 
-O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段省略）：
+### O Flash1.2 示例
+
+使用 `reference_videos` 指定视频，`audio` 控制生成声音。
 
 ```json
 {
@@ -85,9 +53,42 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
 }
 ```
 
+### Wan3.0 速刷
+
+两档参考单价均为 90 积分/次。`tyw3-wan3c2-480p` 支持 4–22 秒，`tyw3-wan3c2-720p` 支持 4–10 秒。每次最多 10 张图、1 段视频、5 段音频，合计 16 项。参考视频和音频单段均为 2–15 秒，两类素材各自累计最多 15 秒。
+
+```json
+{
+  "model": "tyw3-wan3c2-480p",
+  "prompt": "让镜头沿着参考视频的运镜缓慢靠近展台。",
+  "duration": 15,
+  "aspect_ratio": "16:9",
+  "resolution": "480p",
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "audio": true
+}
+```
+
+### 可灵 4.5 预览
+
+`ty25-kl4.5c-480p` 只用 `480p`，支持 4–45 秒，参考单价为 210 积分/次。`reference_image_urls` 可省略，可传一张首帧，或按顺序传首帧与尾帧。首帧决定输出画幅。省略 `audio`、`reference_videos` 和 `reference_audios`。
+
+需要复现桌面客户端的多图拼板时，先将 2–9 张原图按目标 `aspect_ratio` 合成一张 JPEG，再上传并作为单张首帧提交。
+
+```json
+{
+  "model": "ty25-kl4.5c-480p",
+  "prompt": "镜头由展台正面平稳转到侧面。",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "resolution": "480p",
+  "reference_image_urls": ["https://example.com/first.jpg", "https://example.com/last.jpg"]
+}
+```
+
 ### HappyWan
 
-三个版本都用 `unified` 格式，生成时长为 5 至 45 秒。按[模型表](video-generation.md#模型与输入)选择与 `resolution` 对应的完整 ID。下表列出每次提交的参考素材上限。
+三个版本都用 `unified` 格式。特价 `480p` 支持 4–40 秒，其他档位支持 5–45 秒。按 `resolution` 选择完整请求 ID。[模型表](video-generation.md#其他视频与音频模型)
 
 | 版本 | 分辨率 | 图片 | 视频 | 音频 | 合计 | 计费单位 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -95,7 +96,7 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
 | 图音版 | `720p`、`1080p` | 50 | 0 | 10 | 60 | 输出秒数 |
 | 特价版 | `480p`、`720p` | 50 | 10 | 10 | 70 | 次 |
 
-参考视频每段 2 至 30 秒，共计最多 30 秒。参考音频每段 2 至 45 秒，共计最多 45 秒。两类素材分别累计，请求体只传素材 URL。
+参考视频每段 2 至 30 秒，共计最多 30 秒。全参按秒版的参考视频总长还需在 `duration + 0.5` 秒以内。参考音频每段 2 至 45 秒，共计最多 45 秒。两类素材分别累计，请求只传素材 URL。
 
 #### HappyWan 全参版与特价版
 
@@ -131,6 +132,23 @@ O Flash1.2 视频参考示例（`audio` 控制生成声音，参考音频字段�
   "audio": true
 }
 ```
+
+## content
+
+`content` 是旧 S2 的兼容格式。迁移时按表替换 `model`、补上 `resolution`，再按下表改写提交字段。[旧 S2 模型迁移表](video-generation.md#旧-s2-迁移)
+
+| 旧字段 | `unified` 字段 |
+| --- | --- |
+| `prompt` 或 `content` 中的 `text` 项 | `prompt` |
+| `ratio` | `aspect_ratio` |
+| `generate_audio` | `audio` |
+| `content` 图片项的 `image_url.url` | `reference_image_urls` |
+| `content` 视频项的 `video_url.url` | `reference_videos` |
+| `content` 音频项的 `audio_url.url` | `reference_audios` |
+
+各参考数组保持原顺序，省略空数组和旧 `content`。`duration` 仍填整数秒，以所选模型的时长范围为准。[全能视频 SD 请求示例](#全能视频-sd-示例)
+
+官方 SD 将图片作为普通参考。旧请求依赖 `first_frame` 或 `last_frame` 时，请重新选择支持首尾帧的模型。可灵 4.5 预览支持两张图片作为首尾帧，分辨率为 `480p`。[可灵 4.5 请求与限制](#可灵-45-预览)
 
 ## 视频配音
 

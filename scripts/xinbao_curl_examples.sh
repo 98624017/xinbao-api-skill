@@ -22,8 +22,8 @@ Commands:
   async-seedream-5-5-office-size-submit  (自由比例, 750x8000, 无 3K 档)
   async-image-poll <task_id>
   async-image-batch-get <task_id> [task_id ...]  (1–100 IDs; requires jq)
-  seedance-video
-  sd-video
+  seedance-office-video       (全能官SD2.5, 720p)
+  sd-video                    (SD2.5pro 特价, 480p)
   minimax-video
   wan-video                   (Wan3.0)
   happywan-video              (HappyWan 全参版, 480p)
@@ -44,7 +44,7 @@ case "${1:---help}" in
   chat|async-image-submit|async-nb3-submit|async-nb3-vip-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
   async-sunburst-image-submit|async-seedream-submit|async-seedream-5-5-submit|\
   async-seedream-5-5-office-submit|async-seedream-5-5-office-size-submit|\
-  async-image-poll|async-image-batch-get|seedance-video|sd-video|minimax-video|\
+  async-image-poll|async-image-batch-get|seedance-office-video|seedance-video|sd-video|minimax-video|\
   wan-video|happywan-video|happywan-image-audio-video|happywan-special-video|omni-video|video-poll|comfyui) ;;
   *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
@@ -179,7 +179,7 @@ async_seedream_5_5_submit() {
     -H 'Content-Type: application/json' \
     -d '{
       "model": "seedream-5.5",
-      "prompt": "一张简洁的咖啡产品海报，柔和自然光。",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
       "size": "2K",
       "aspect_ratio": "1:1",
       "n": 1,
@@ -255,15 +255,16 @@ seedance_video_create() {
 }
 
 sd_video_create() {
+  local model="$1"
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "ty25-seedance-2.5-480p",
+      "model": "'"$model"'",
       "prompt": "生成一段产品短视频：镜头环绕、光线柔和、背景简洁。",
       "duration": 5,
       "aspect_ratio": "9:16",
-      "resolution": "480p",
+      "resolution": "'"${model##*-}"'",
       "audio": true
     }'
 }
@@ -369,8 +370,12 @@ case "${1:-}" in
   async-seedream-5-5-office-size-submit) async_seedream_5_5_office_size_submit ;;
   async-image-poll) async_image_poll "${2:-}" ;;
   async-image-batch-get) shift; async_image_batch_get "$@" ;;
-  seedance-video) seedance_video_create ;;
-  sd-video) sd_video_create ;;
+  seedance-video)
+    printf '%s\n' 'seedance-video 是兼容命令。请按 API.md 的旧 S2 迁移表选择官方 SD 路由。' >&2
+    seedance_video_create
+    ;;
+  seedance-office-video) sd_video_create ty25-sd-2.5-office-720p ;;
+  sd-video) sd_video_create ty25-seedance-2.5-480p ;;
   minimax-video) minimax_video_create ;;
   wan-video) wan_video_create ;;
   happywan-video) happywan_video_create tyw3-wan4.0-480p ;;

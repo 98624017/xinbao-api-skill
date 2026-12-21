@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 - 2026-12-21
+
+### 新增
+
+- 同步全能视频 SD 六款模型、SD 特价新路由、Wan3.0 速刷和可灵 4.5 预览的请求 ID、素材限制与 `unified` 示例。[查看视频模型](API.md#video-generation-模型与输入)
+
+### 改进
+
+- 旧 S2 系列和全能图片2 lite 转为兼容项，停止日常维护，已有集成应尽快切换。[旧 S2 迁移](API.md#video-generation-旧-s2-迁移) · [全能图片2 lite 迁移](API.md#image-models-全能图片2-lite-迁移)
+- 更新 Seedream 5.5 普通版客户端示例。同步第 35 版计价目录，补齐新路由单价和官方 SD 含参考视频的计费规则。[视频模型与积分](API.md#video-generation-模型与输入)
+- 在 `seedream-5.5-office-size` 的请求示例旁列出单边、总像素和宽高比限制，补充可用的边界尺寸。[查看支持范围](API.md#async-openai-image-tasks-自定义尺寸)
+
 ## 0.4.1 - 2026-12-17
 
 ### 新增
