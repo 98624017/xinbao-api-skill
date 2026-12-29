@@ -2,19 +2,20 @@
 
 # 心宝 API 接入参考
 
-版本 `v0.5.0` · `2026-12-21` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
+版本 `v0.6.0` · `2026-12-29` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
 
 ## 最近更新（Changelog）
 
 ### 新增
 
-- 同步全能视频 SD 六款模型、SD 特价新路由、Wan3.0 速刷和可灵 4.5 预览的请求 ID、素材限制与 `unified` 示例。[查看视频模型](#video-generation-模型与输入)
+- [Midjourney](#async-openai-image-tasks-midjourney) 和 [Muse image 2.0](#async-openai-image-tasks-muse-image-20) 接入异步生图。Midjourney 支持版本选择、手动参数和多张候选图。
+- [Muse video 2.0](#video-doubao-muse-video-20) 提供按秒和按次两条 720p 路由。图片、视频、音频参考合计最多 10 项。
 
-### 改进
+### 迁移与计价
 
-- 旧 S2 系列和全能图片2 lite 转为兼容项，停止日常维护，已有集成应尽快切换。[旧 S2 迁移](#video-generation-旧-s2-迁移) · [全能图片2 lite 迁移](#image-models-全能图片2-lite-迁移)
-- 更新 Seedream 5.5 普通版客户端示例。同步第 35 版计价目录，补齐新路由单价和官方 SD 含参考视频的计费规则。[视频模型与积分](#video-generation-模型与输入)
-- 在 `seedream-5.5-office-size` 的请求示例旁列出单边、总像素和宽高比限制，补充可用的边界尺寸。[查看支持范围](#async-openai-image-tasks-自定义尺寸)
+- [可灵 4.5 预览](#video-doubao-可灵-45-预览) 改用 480p 或 1080p 按秒路由，最多直传 9 张有序原图。旧按次 ID 仅用于历史任务。
+- [Seedream 5.5 Office](#async-openai-image-tasks-固定比例) 最低档改传 `1.5K`。MiniMax H3V 的 `-2k` 路由改传 `1080p`。普通 Wan3.0 的 1080p 档移除 `3:4`。[视频选型](#video-generation-模型与输入)
+- [官方 SD2.6Flash](#video-generation-全能视频-sd) 每输出秒 15.6 积分，含参考视频时为 22.8 积分。[SD2.6flash 特价按秒版](#video-generation-sd-特价) 的模型 ID 仍为 `ty25-seedanceflash-2.5-720p`。
 
 ## 目录
 
@@ -22,7 +23,7 @@
 - [多模态聊天](#multimodal-chat)
 - [生图模型与参数](#image-models)
 - [Gemini 异步生图](#async-image-tasks)
-- [GPT Image 与 Seedream 异步生图](#async-openai-image-tasks)
+- [GPT Image、Seedream、Midjourney 与 Muse 异步生图](#async-openai-image-tasks)
 - [异步生图任务流](#async-tasks)
 - [视频 API](#video-generation)
 - [视频请求体](#video-doubao)
@@ -56,7 +57,7 @@ GET 请求只需鉴权头。
 | --- | --- | --- |
 | 多模态聊天 | `MAIN_BASE` | `POST /v1/chat/completions` |
 | Gemini 异步生图 | `ASYNC_BASE` | `POST /v1beta/models/{model}:generateContent` |
-| GPT Image、Seedream 异步生图 | `ASYNC_BASE` | `POST /v1/images/generations` |
+| GPT Image、Seedream、Midjourney、Muse 异步生图 | `ASYNC_BASE` | `POST /v1/images/generations` |
 | 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
 | 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
 | 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |
@@ -172,19 +173,19 @@ POST /v1/chat/completions
 - SSE：逐条解析 `data:` JSON，拼接 `choices[*].delta.content`，收到 `[DONE]` 后结束；中途断流应报告结果不完整。
 - 完整 JSON：读取 `choices[0].message.content`。
 - content 为字符串时直接使用；为数组时只拼接 `type: "text"` 的 `text`。
-- 结构化输出再按目标 schema 校验。响应 `model` 可能是渠道映射后的 ID，与请求值不同。
+- 结构化输出再按目标 schema 校验。响应中的 `model` 可能与请求 ID 不同。
 
 <a name="image-models"></a>
 
 ## 生图模型与参数
 
-Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image 和 Seedream 把模型 ID 写入[请求体](#async-openai-image-tasks)的 `model` 字段。
+Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image、Seedream、Midjourney 和 Muse 把模型 ID 写入[请求体](#async-openai-image-tasks)的 `model` 字段。
 
 <a name="image-models-模型与输出参数"></a>
 
 ### 模型与输出参数
 
-| 模型 ID | 显示名称 | 输出参数 |
+| 模型 ID | 模型名称 | 输出参数 |
 | --- | --- | --- |
 | `gemini-3.1-flash-image-preview` | 全能图片2 | Gemini `imageConfig` |
 | `gemini-nano-banana-2.1` | 全能图片2.1 | Gemini `imageConfig` |
@@ -199,8 +200,10 @@ Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image 和 See
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
 | `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
-| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1K`、`2K`、`3K` |
+| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1.5K`、`2K`、`3K` |
 | `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
+| `mj_fast_imagine` | [Midjourney](#async-openai-image-tasks-midjourney) | `size` 传比例，`quality` 传 `sd` 或 `hd`，可返回多张候选图 |
+| `muse-image-2.0` | [Muse image 2.0](#async-openai-image-tasks-muse-image-20) | `size` 传 `1K`、`2K` 或 `4K`，`aspect_ratio` 传固定比例 |
 
 各模型均可使用文本或参考图生成图片。模型可用性以当前账号的 API 响应为准。
 
@@ -252,7 +255,7 @@ Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image 和 See
 | 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
 | --- | --- | --- | --- | ---: |
 | 常规 2K，三款中最便宜 | [`seedream-5.5`](#async-openai-image-tasks-seedream-55) | `2K` | 固定比例 | 12 |
-| 需要 3K 或 1K 预设 | [`seedream-5.5-office`](#async-openai-image-tasks-固定比例) | `1K`、`2K`、`3K` | 固定比例 | 1K、2K 为 14.4，3K 为 21 |
+| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](#async-openai-image-tasks-固定比例) | `1.5K`、`2K`、`3K` | 固定比例 | 1.5K、2K 为 14.4，3K 为 21 |
 | 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](#async-openai-image-tasks-自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
 
 普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。[三款模型的提示词与请求示例](#async-openai-image-tasks-seedream-55)
@@ -263,7 +266,7 @@ Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image 和 See
 
 #### Seedream 5.5 Office
 
-Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。Office 预设默认选 `2K` 和 `1:1`。
+Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。
 
 需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
 
@@ -349,7 +352,7 @@ POST /v1beta/models/{model}:generateContent
 
 <a name="async-openai-image-tasks"></a>
 
-## GPT Image 与 Seedream 异步生图
+## GPT Image、Seedream、Midjourney 与 Muse 异步生图
 
 使用 [接入入口](#quickstart) 的 `ASYNC_BASE`：
 
@@ -420,12 +423,12 @@ POST /v1/images/generations
 
 ### Seedream 5.5
 
-普通版的 `size` 固定为大写 `2K`，用 `aspect_ratio` 指定比例。以下示例沿用客户端写法，在 `prompt` 末尾附加英文逗号和比例。
+普通版的 `size` 固定为大写 `2K`。用 `aspect_ratio` 指定比例，`prompt` 填画面描述或编辑指令。
 
 ```json
 {
   "model": "seedream-5.5",
-  "prompt": "生成产品海报，保留包装细节，背景简洁,9:16",
+  "prompt": "生成产品海报，保留包装细节，背景简洁。",
   "response_format": "url",
   "n": 1,
   "size": "2K",
@@ -445,7 +448,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 #### 固定比例
 
-选 `1K`、`2K` 或 `3K` 时，`size` 传档位，`aspect_ratio` 传比例。下面用参考图生成横版海报。
+`size` 可选 `1.5K`、`2K` 或 `3K`，`aspect_ratio` 传比例。旧请求中的 `1K` 改传 `1.5K`。下面用参考图生成横版海报。
 
 ```json
 {
@@ -487,6 +490,57 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 }
 ```
 
+<a name="async-openai-image-tasks-midjourney"></a>
+
+### Midjourney
+
+`mj_fast_imagine` 的参考价为 30 积分/次。一次请求可返回多张候选图。
+
+`size` 填两个正整数构成的宽高比，如 `3:2` 或 `85:110`。`quality` 决定清晰度和比例范围，边界值均有效。
+
+| 清晰度 | `quality` | 宽高比 |
+| --- | --- | --- |
+| 标准 | `sd` | `1:14` 至 `14:1` |
+| 高清 | `hd` | `1:4` 至 `4:1` |
+
+用 `style` 指定版本，例如 `style: "8.1"`。也可省略 `style`，在画面描述后用 `--v` 或 `--niji` 指定版本，如 `海边灯塔 --s 150 --v 8.1`。同时指定时，`style` 优先。
+
+文生图省略 `image`。有参考图时，`image` 按顺序传最多 10 个公网 HTTP(S) 图片直链，单张不超过 20 MiB，支持 JPEG、PNG 和 WebP。省略 `n`、`aspect_ratio`、`stream`、`watermark` 和 `base64Array`。
+
+```json
+{
+  "model": "mj_fast_imagine",
+  "prompt": "海边灯塔，晨雾中的暖色灯光 --s 150",
+  "style": "8.1",
+  "quality": "sd",
+  "size": "3:2",
+  "response_format": "url"
+}
+```
+
+任务成功后按顺序读取 `result.data[*].url`，保留[全部图片结果](#async-tasks-图片结果)。
+
+<a name="async-openai-image-tasks-muse-image-20"></a>
+
+### Muse image 2.0
+
+`muse-image-2.0` 用于生成静态图，参考价为 9 积分/张。生成视频请用 [Muse video 2.0](#video-doubao-muse-video-20)。
+
+`size` 可选 `1K`、`2K`、`4K`，`aspect_ratio` 可选 `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9`。
+
+`prompt` 填非空描述或编辑指令。文生图省略 `image`，有参考图时按原顺序传最多 6 个公网 HTTP(S) URL。省略 `quality`、`n`、`watermark`。需要透明背景时可用 [GPT Image](#async-openai-image-tasks-gpt-image)。
+
+```json
+{
+  "model": "muse-image-2.0",
+  "prompt": "保留咖啡杯的形状，换成浅色木桌背景。",
+  "size": "4K",
+  "aspect_ratio": "9:16",
+  "image": ["https://example.com/cup.png"],
+  "response_format": "url"
+}
+```
+
 <a name="async-openai-image-tasks-结果"></a>
 
 ### 结果
@@ -497,7 +551,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ## 异步生图任务流
 
-Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入口](#quickstart) 中的 `ASYNC_BASE`。
+Gemini、GPT Image、Seedream、Midjourney 和 Muse 生图共用以下任务接口，Base URL 为 [接入入口](#quickstart) 中的 `ASYNC_BASE`。
 
 <a name="async-tasks-提交响应"></a>
 
@@ -548,7 +602,9 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 | 模型族 | 成功任务中的 URL |
 | --- | --- |
 | Gemini | 跳过 `thought: true` 的 part，再读取 `candidates[*].content.parts[*].inlineData.data` |
-| GPT Image、Seedream | `result.data[*].url` |
+| GPT Image、Seedream、Midjourney、Muse image 2.0 | `result.data[*].url` |
+
+Midjourney 一次请求可能返回多张候选图。按顺序保留全部有效 URL。若只返回一张拼合图，按一张图片处理。
 
 批量响应在 `items[*]` 内使用同样路径。需要首图时，可在成功后请求 `content_url` 或 `GET /v1/tasks/{id}/content`：`302` 的 `Location` 为图片地址；`409 task_not_ready` 表示结果尚未就绪。
 
@@ -558,32 +614,34 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 
 ## 视频 API
 
-下表按客户端显示名称列出 `POST /v1/videos` 的实际请求 ID。Base URL 与鉴权见[接入准备](#quickstart)。
+提交到 `POST /v1/videos` 时，`model` 使用下表中的完整 ID。Base URL 与鉴权见[接入准备](#quickstart)。
 
 <a name="video-generation-模型与输入"></a>
 
 ### 模型与输入
 
-新建视频使用 `unified` 请求体。`model` 填对应分辨率的完整 ID，`resolution` 填分辨率，`duration` 填整数秒。Wan VIP 的 `resolution` 填 `720p` 或 `1080p`。[请求字段](#video-doubao-unified)
+生成视频时，`resolution` 填与模型 ID 匹配的分辨率，`duration` 填整数秒。Wan VIP 的 `resolution` 填 `720p` 或 `1080p`。[请求字段](#video-doubao-unified)
 
-常用 `aspect_ratio` 为 `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。Wan 系列支持 `16:9`、`4:3`、`1:1`、`3:4`、`9:16`。O Flash1.2 支持 `16:9` 和 `9:16`。
+常用 `aspect_ratio` 为 `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。以下模型的比例范围较窄。
 
-以下参考积分取自第 35 版计价目录。
+- Muse video 2.0 和 Wan 系列通常支持 `16:9`、`4:3`、`1:1`、`3:4`、`9:16`。
+- 普通 Wan3.0 的 `tyw3-wan3.0-1080p` 仅支持 `16:9`、`4:3`、`1:1`、`9:16`。需要 `3:4` 时可选普通 `720p` 或 VIP 两档。
+- O Flash1.2 支持 `16:9` 和 `9:16`。
 
 <a name="video-generation-全能视频-sd"></a>
 
 #### 全能视频 SD
 
-客户端新建草稿默认使用 `ty25-sd-2.5-office-720p`，10 秒、`16:9`，开启音频。参考素材上限按图片、视频、音频和合计列出。
+表中参考素材数量依次为图片、视频、音频和合计上限。
 
-| 显示名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 积分/输出秒 |
+| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 参考积分/输出秒 |
 | --- | --- | --- | --- | --- | --- |
 | 全能官SD2Mini | `ty-sdmini-2.0-office-480p` / `ty-sdmini-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 | 9.6 / 15 |
 | 全能官SD2Fast | `ty-sdfast-2.0-office-480p` / `ty-sdfast-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 | 15 / 24 |
 | 全能官SD2.5 | `ty25-sd-2.5-office-480p` / `ty25-sd-2.5-office-720p` | `480p` / `720p` | 5–30 | 30 / 10 / 10 / 50 | 24 / 39 |
 | 全能官SD2.5Flash | `ty25-sdflash-2.5-office-720p` | `720p` | 5–30 | 无视频 30 / 0 / 10 / 40，有视频 10 / 5 / 5 / 20 | 33 |
 | 全能官SD2.6 | `ty25-sd-2.6-office-720p` | `720p` | 5–30 | 30 / 10 / 10 / 50 | 39，含参考视频时为 57 |
-| 全能官SD2.6Flash | `ty25-sdflash-2.6-office-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 12，含参考视频时为 18 |
+| 全能官SD2.6Flash | `ty25-sdflash-2.6-office-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 15.6，含参考视频时为 22.8 |
 
 双分辨率模型的单价按表内分辨率顺序列出，含参考视频时仍按输出秒数计费。参考视频单段至少 2 秒。SD2Mini 和 SD2Fast 的单段及累计上限均为 15 秒，其他官方 SD 均为 30 秒。[请求示例](#video-doubao-全能视频-sd-示例)
 
@@ -591,10 +649,10 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 
 #### SD 特价
 
-| 显示名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 参考单价 |
+| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 参考单价 |
 | --- | --- | --- | --- | --- | --- |
-| SD2.6pro特价(图音版) | `ty25a-seedance-2.6-720p` | `720p` | 5–30 | 10 / 0 / 5 / 15 | 33 积分/输出秒 |
-| SD2.5flash特价 | `ty25-seedanceflash-2.5-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 27 积分/秒 |
+| SD2.6pro特价(图音版) | `ty25a-seedance-2.6-720p` | `720p` | 5–30 | 10 / 5（依渠道） / 5 / 20 | 33 积分/输出秒 |
+| SD2.6flash特价 | `ty25-seedanceflash-2.5-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 27 积分/秒 |
 | SD2.5pro特价 | `ty25-seedance-2.5-480p` / `ty25-seedance-2.5-720p` / `ty25-seedance-2.5-1080p` | `480p` / `720p` / `1080p` | 5–30 | 10 / 5 / 5 / 20 | 480p 和 720p 为 33 积分/秒，1080p 为 48 积分/秒 |
 | SD2.6flash特价(次) | `ty25-seedanceflashc-2.6-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 330 积分/次 |
 | SD2.6pro特价(次) | `ty25-sd26proc-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 450 积分/次 |
@@ -602,18 +660,21 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 | SD2.0pro特价(图文·次) | `ty-sd2pro2c` | `720p` | 5–15 | 9 / 0 / 0 / 9 | 120 积分/次 |
 | SD2.0pro特价(次) | `ty-sd2proc` | `720p` | 5–15 | 9 / 3 / 3 / 15 | 330 积分/次 |
 
+SD2.6flash 特价按秒版的请求 ID 为 `ty25-seedanceflash-2.5-720p`，保留其中的 `2.5`。SD2.6pro 特价图音版对 `reference_videos` 的支持因渠道而异。若接口拒绝参考视频，请确认素材要求或改用支持视频参考的模型。
+
 `ty25-sd25proc-720p` 和 `ty25-sd26proc-720p` 支持纯文生和全部六种常用比例。参考视频单段至少 2 秒，`ty-sd2proc` 的单段及累计上限均为 15 秒，其余支持视频参考的 SD 特价路由均为 30 秒。
 
 <a name="video-generation-其他视频与音频模型"></a>
 
 #### 其他视频与音频模型
 
-| API `model` | 显示名称 | 分辨率 | 输入能力 | 请求格式 |
+| API `model` | 模型名称 | 分辨率 | 输入能力 | 请求格式 |
 | --- | --- | --- | --- | --- |
 | `tyom-gemini-omni-1.2-flash-720p` / `tyom-gemini-omni-1.2-flash-1080p` / `tyom-gemini-omni-1.2-flash-4k` | O Flash1.2(次) | `720p` / `1080p` / `4K` | 文本、图、视频参考 | [unified](#video-doubao-unified) |
 | `ty-minimaxh3` | Minimax H3(图音·次) | `2K` | 文本、图、音频参考 | [unified](#video-doubao-unified) |
-| `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | Minimax H3(全参·次) | `768p` / `2K` | 文本、图、最多 1 段视频、音频参考 | [unified](#video-doubao-unified) |
-| `ty25-kl4.5c-480p` | 可灵4.5预览(图文·次) | `480p` | 文本、最多 2 张首尾帧参考图 | [可灵 4.5 预览](#video-doubao-可灵-45-预览) |
+| `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | Minimax H3(全参·次) | `768p` / `1080p` | 文本、图、最多 1 段视频、音频参考 | [unified](#video-doubao-unified) |
+| `ty25-kl4.5-480p` / `ty25-kl4.5-1080p` | 可灵4.5预览(图文) | `480p` / `1080p` | 文本、最多 9 张有序原图 | [可灵 4.5 预览](#video-doubao-可灵-45-预览) |
+| `tymu-muse2-video-720p` / `tymu-muse2c-video-720p` | Muse video 2.0 / Muse video 2.0(次) | `720p` | 文本、图、视频、音频参考，合计最多 10 项 | [Muse video 2.0](#video-doubao-muse-video-20) |
 | `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3c2-480p` / `tyw3-wan3c2-720p` | Wan3.0速刷(次) | `480p` / `720p` | 文本、图、最多 1 段视频、音频参考 | [Wan3.0 速刷](#video-doubao-wan30-速刷) |
@@ -622,11 +683,12 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 | `tyw3-wan4c-480p` / `tyw3-wan4c-720p` | HappyWan特价(次) | `480p` / `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-happywan) |
 | `tyau-seed-audio-1.5` | Seed Audio 1.5 | 省略 | 按模式使用文本、视频和参考音频 | [五种音频模式](#video-doubao-模式与参数) |
 
-<a name="video-generation-旧客户端兼容"></a>
+<a name="video-generation-旧模型迁移"></a>
 
-#### 旧客户端兼容
+#### 旧模型迁移
 
-- `ty25-seedanceflash-2.5-480p`、`ty-sd2fastc` 已退出新客户端选型。`ty-sd2proc` 的 `480p` 为旧客户端选项。
+- 可灵 4.5 旧按次 ID `ty25-kl4.5c-480p` 仅供历史任务识别。新请求按分辨率改用[可灵 4.5 按秒模型](#video-doubao-可灵-45-预览)。已受理任务继续用原任务 ID 查询。
+- 原先使用 `ty25-seedanceflash-2.5-480p` 或 `ty-sd2fastc` 的集成，请按分辨率和参考素材要求从 [SD 模型表](#video-generation-模型与输入)选择替代 ID。`ty-sd2proc` 现用 `720p`。
 - Magi-2 的 `ty-magi2c-720p` 和 `ty-magi2c-1080p` 用于识别历史任务。
 
 <a name="video-generation-旧-s2-迁移"></a>
@@ -644,7 +706,7 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [接入入
 | `seedance-2.5-480p` | `ty25-sd-2.5-office-480p` | `480p` |
 | `seedance-2.5-720p` | `ty25-sd-2.5-office-720p` | `720p` |
 
-提交前按所选模型核对时长、比例及素材上限，并将 `content` 请求改写为 `unified`。[全能视频 SD 限制](#video-generation-全能视频-sd) · [字段迁移](#video-doubao-content)
+提交前按所选模型核对时长、比例及素材上限，将 `content` 中的参考素材改为各自的 URL 数组。[全能视频 SD 限制](#video-generation-全能视频-sd) · [字段迁移](#video-doubao-content)
 
 <a name="video-generation-提交与查询"></a>
 
@@ -658,7 +720,7 @@ GET /v1/videos/{id}
 1. 按 [请求体](#video-doubao) 提交 JSON。视频生成的素材使用公网 HTTP(S) 地址，Seed Audio 1.5 的素材使用公网 HTTPS 直链。
 2. HTTP `200` / `202` 后，从根对象或 `data` 中读取 `id`、`task_id`、`video_id`、`taskId`、`videoId`，保存任务 ID。
 3. 查询同一任务，按响应的 `Retry-After` 控制查询频率；查询超时或未知状态时保留 ID，以便后续重查。
-4. 成功状态并取得结果 URL 后才完成交付；失败时保留任务 ID 与错误信息。
+4. 状态为成功且取得结果 URL 后再下载。失败时保留任务 ID 与错误信息。
 
 <a name="video-generation-状态与结果"></a>
 
@@ -681,7 +743,7 @@ GET /v1/videos/{id}
 2. 其 `content`、`detail`、`data`、`output` 内的 `video_url`、`url`、`result_url`、`resultUrl`。
 3. 根对象 `detail`、`output` 内的同类字段。
 
-Seed Audio 1.5 返回音轨，优先读取 `audio_url`。`metadata.media_type` 为 `audio` 时按音频播放。签名链接和兼容字段见 [音频结果](#video-doubao-音频结果)。
+Seed Audio 1.5 返回音轨，优先读取 `audio_url`。签名链接和兼容字段见[音频结果](#video-doubao-音频结果)。
 
 `results` 为数组时保留全部有效 `results[*].url`。从最终 URL 下载产物，[ComfyUI 与 PSD](#comfyui) 按各自的媒体类型解析结果。
 
@@ -695,18 +757,20 @@ Seed Audio 1.5 返回音轨，优先读取 `audio_url`。`metadata.media_type` �
 
 ### unified
 
-本节适用于模型表中标为 unified 的路由。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。[模型表](#video-generation)
+视频生成请求包含 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio` 和分辨率字符串 `resolution`。各模型的可选值见[模型表](#video-generation-模型与输入)。
 
 | 可选字段 | 类型 |
 | --- | --- |
 | `reference_image_urls` | 图片 URL 字符串数组 |
 | `reference_videos` | 视频 URL 字符串数组 |
 | `reference_audios` | 音频 URL 字符串数组，O Flash1.2 省略 |
-| `audio` | 控制生成声音的布尔值，MiniMax H3、H3V 和可灵 4.5 省略 |
+| `audio` | 控制生成声音的布尔值，MiniMax H3、H3V、可灵 4.5 和 Muse video 2.0 省略 |
 
 参考数组只传公网 HTTP(S) URL，保持各类素材的原顺序。按模型表选择支持的素材，省略空数组。纯文生省略全部参考字段。
 
-分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
+MiniMax H3 图音版 `ty-minimaxh3` 仍传 `resolution: "2K"`。H3V 全参版的 `tyh3-minimaxh3v-2k` 保留原 ID，`resolution` 从 `"2K"` 改为 `"1080p"`。`tyh3-minimaxh3v-768p` 仍传 `"768p"`。
+
+O Flash1.2 的 4K 请求使用 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
 
 O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` 或 `"9:16"`。H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
@@ -770,18 +834,44 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 #### 可灵 4.5 预览
 
-`ty25-kl4.5c-480p` 只用 `480p`，支持 4–45 秒，参考单价为 210 积分/次。`reference_image_urls` 可省略，可传一张首帧，或按顺序传首帧与尾帧。首帧决定输出画幅。省略 `audio`、`reference_videos` 和 `reference_audios`。
+`ty25-kl4.5-480p` 和 `ty25-kl4.5-1080p` 均支持 4–45 秒，参考单价分别为 15 和 30 积分/输出秒。
 
-需要复现桌面客户端的多图拼板时，先将 2–9 张原图按目标 `aspect_ratio` 合成一张 JPEG，再上传并作为单张首帧提交。
+用 `aspect_ratio` 指定视频画幅。`reference_image_urls` 最多传 9 张参考图，每张图对应一个 URL。提示词中的 `[@1]`、`[@2]` 按数组顺序指代图片。纯文生省略图片数组。两档都省略 `audio`、`reference_videos` 和 `reference_audios`。
 
 ```json
 {
-  "model": "ty25-kl4.5c-480p",
-  "prompt": "镜头由展台正面平稳转到侧面。",
+  "model": "ty25-kl4.5-1080p",
+  "prompt": "将 [@1] 中的咖啡杯放在 [@2] 的木桌上，镜头缓慢推近。",
   "duration": 10,
   "aspect_ratio": "16:9",
-  "resolution": "480p",
-  "reference_image_urls": ["https://example.com/first.jpg", "https://example.com/last.jpg"]
+  "resolution": "1080p",
+  "reference_image_urls": ["https://example.com/cup.jpg", "https://example.com/table.jpg"]
+}
+```
+
+<a name="video-doubao-muse-video-20"></a>
+
+#### Muse video 2.0
+
+两条路由均传 `resolution: "720p"`，`aspect_ratio` 可选 `16:9`、`9:16`、`1:1`、`4:3` 或 `3:4`。可传音频参考 `reference_audios`，省略生成声音的开关 `audio`。
+
+| `model` | 输出时长 | 参考单价 |
+| --- | --- | --- |
+| `tymu-muse2-video-720p` | 4–60 秒 | 10.8 积分/输出秒 |
+| `tymu-muse2c-video-720p` | 4–30 秒 | 120 积分/次 |
+
+每次最多 10 张图、5 段视频、5 段音频，三类合计最多 10 项。例如传入 1 段视频和 1 段音频后，还能传 8 张图。每段时长须大于 0，视频累计最多 60 秒，音频累计最多 30 秒，分别计算，与输出时长无关。
+
+```json
+{
+  "model": "tymu-muse2c-video-720p",
+  "prompt": "保持参考图里的杯身纹理，沿用参考视频的运镜和音频的节奏。",
+  "duration": 15,
+  "aspect_ratio": "3:4",
+  "resolution": "720p",
+  "reference_image_urls": ["https://example.com/cup.jpg"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/sound.mp3"]
 }
 ```
 
@@ -844,7 +934,7 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 `content` 是旧 S2 的兼容格式。迁移时按表替换 `model`、补上 `resolution`，再按下表改写提交字段。[旧 S2 模型迁移表](#video-generation-旧-s2-迁移)
 
-| 旧字段 | `unified` 字段 |
+| 旧字段 | 新请求字段 |
 | --- | --- |
 | `prompt` 或 `content` 中的 `text` 项 | `prompt` |
 | `ratio` | `aspect_ratio` |
@@ -855,13 +945,13 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 各参考数组保持原顺序，省略空数组和旧 `content`。`duration` 仍填整数秒，以所选模型的时长范围为准。[全能视频 SD 请求示例](#video-doubao-全能视频-sd-示例)
 
-官方 SD 将图片作为普通参考。旧请求依赖 `first_frame` 或 `last_frame` 时，请重新选择支持首尾帧的模型。可灵 4.5 预览支持两张图片作为首尾帧，分辨率为 `480p`。[可灵 4.5 请求与限制](#video-doubao-可灵-45-预览)
+官方 SD 和现行可灵 4.5 路由都把图片作为普通参考。旧请求依赖 `first_frame` 或 `last_frame` 时，需要单独确认目标模型支持首尾帧控制，不能直接按图片顺序迁移。
 
 <a name="video-doubao-视频配音"></a>
 
 ### 视频配音
 
-Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。视频相关任务需保留原视频，供预览和导出。
+Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。需要带配音的视频时，将该音轨与原视频合并。
 
 <a name="video-doubao-模式与参数"></a>
 
@@ -912,17 +1002,17 @@ Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选�
 
 - 只附实际用到的音频，在提示词里说明各自用途。删除或调换音频后按最终顺序重排引用编号。
 - 同一角色用同一称呼。每句写明起止秒数、说话人和台词。时间标记用于引导开口，快速对白可能偏晚。
-- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。需严格静音的区间可在导出时静音。
+- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。
 
 <a name="video-doubao-提交与查询"></a>
 
 #### 提交与查询
 
-将 `NEW_API_BASE` 设为 New API 服务根地址，例如 `https://api.xinbao-ai.com`，末尾省略 `/` 和 `/v1`。`NEW_API_KEY` 填有权调用该模型的令牌。创建和查询使用同一服务与令牌。
+按[接入入口](#quickstart-鉴权与-base-url)设置 `MAIN_BASE` 和 `XINBAO_API_KEY`。创建和查询使用同一地址与密钥。
 
 ```bash
-curl -sS -i "$NEW_API_BASE/v1/videos" \
-  -H "Authorization: Bearer $NEW_API_KEY" \
+curl -sS -i "$MAIN_BASE/v1/videos" \
+  -H "Authorization: Bearer $XINBAO_API_KEY" \
   -H "Content-Type: application/json" \
   --data-binary @request.json
 ```
@@ -939,23 +1029,23 @@ curl -sS -i "$NEW_API_BASE/v1/videos" \
 }
 ```
 
-用原任务 ID 查询，建议每 5 秒查一次。客户端重启后可从已保存的 ID 恢复。
+用原任务 ID 查询，建议每 5 秒查一次。查询中断后继续使用同一 ID。
 
 ```bash
 TASK_ID='task_example'
-curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
-  -H "Authorization: Bearer $NEW_API_KEY"
+curl -sS -i "$MAIN_BASE/v1/videos/$TASK_ID" \
+  -H "Authorization: Bearer $XINBAO_API_KEY"
 ```
 
-状态决定是否继续查询。`progress` 仅用于展示，任务失败时也可能为 100。
+根据 `status` 判断是否继续查询。任务失败时 `progress` 也可能为 100。
 
-| `status` | 客户端处理 |
+| `status` | 处理方式 |
 | --- | --- |
-| `queued` | 显示排队中，继续查询。 |
-| `in_progress` | 显示生成中，进度到 99 时继续等待。 |
+| `queued` | 任务排队中，继续查询。 |
+| `in_progress` | 任务生成中，继续查询。 |
 | `completed` | 取得有效音频链接后停止轮询。链接缺失时保留 ID 并重新查询。 |
 | `failed` | 停止轮询，读取 `error.message` 和 `error.code`。 |
-| `unknown` | 保留 ID 稍后再查。持续无法确认时提供手动刷新入口。 |
+| `unknown` | 保留任务 ID，稍后再查。 |
 
 <a name="video-doubao-音频结果"></a>
 
@@ -981,15 +1071,13 @@ curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
 }
 ```
 
-1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。`metadata.media_type` 为 `audio` 时使用音频播放器，即使 `object` 为 `video`。
-2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。直接请求该链接，省略 `/content` 后缀和 New API 令牌。需要长期保存时，在链接到期前下载。
+1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。即使 `object` 为 `video`，只要 `metadata.media_type` 为 `audio`，结果就是音频。
+2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。在链接到期前直接下载，无需追加 `/content` 或携带 API 密钥。
 3. 按文件实际格式解码，时长以解码结果为准。翻译配音的地址即使以 `.mp3` 结尾，也可能返回 WAV。
 
 ```bash
 curl -fsSL "$AUDIO_URL" -o result.audio
 ```
-
-预览时将原视频静音，从相同时间点播放新音轨。导出时用新音轨替换原音轨。
 
 <a name="video-doubao-错误与重试"></a>
 
@@ -997,13 +1085,13 @@ curl -fsSL "$AUDIO_URL" -o result.audio
 
 先检查 HTTP 状态，再处理任务状态。JSON 错误可读顶层 `message` 和 `code`，也兼容 `error.message` 和 `error.code`。网关错误可能返回非 JSON 响应。
 
-| 场景 | 客户端处理 |
+| 场景 | 处理方式 |
 | --- | --- |
 | 创建返回 `400` 或 `422`，明确为参数错误 | 核对模式、素材数量、编号和时长，修正后提交。 |
-| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 标为「受理未知」，保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
+| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
 | 已取得 ID，查询时断连、超时或遇到临时服务器错误 | 逐步延长查询间隔，只重试该 ID 的 GET 请求。 |
 | 收到 `401` 或 `403` | 核对令牌和模型访问权限。有 ID 时恢复权限后继续查询。 |
-| 任务进入 `failed` | 展示失败原因。缺少错误详情时保留任务 ID 供排查。 |
+| 任务进入 `failed` | 停止轮询，保留错误信息和任务 ID 供排查。 |
 
 <a name="video-doubao-其他请求示例"></a>
 
@@ -1144,6 +1232,8 @@ Base URL 与鉴权见 [接入准备](#quickstart)。以下任务均使用 `POST 
 
 `input_reference` 为单张图 URL 字符串；`text_editable`、`subject_protect_flag` 为 JSON 布尔值。`ori_lang` 可用 `ch`、`chinese_cht`、`en`、`japan`、`korean`。
 
-创建后保存根字段 `id`。查询根字段 `status`：`queued` 为排队、`in_progress` 为运行中、`completed` 为成功、`failed` 为失败；未知状态时保留 ID 与原始响应以便重查。
+创建后保存根字段 `id`。即使创建响应的状态缺失或未知，也用该 ID 查询。若只有嵌套 ID 或上游任务号，受理结果仍不确定，先核对远端任务再决定是否重发。
+
+查询时以根字段 `status` 为准。`queued` 为排队、`in_progress` 为运行中、`completed` 为成功、`failed` 为失败。未知状态时保留 ID 并报告异常，等确认成功后再下载。
 
 成功后依次从 `url`、`video_url`、`result_url`、`metadata.meitu.psd_url` 取得 PSD 下载地址。`metadata.meitu.project_json` 是独立的项目数据，按原结构保留；`video_url` 在此模型中仍指向 PSD 产物。

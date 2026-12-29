@@ -1,6 +1,6 @@
 ---
 name: xinbao-api
-description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、异步生图、Seedream 5.5 Office 自定义尺寸、高清放大、视频生成（全能视频 SD、SD 特价、Wan、可灵）、Seed Audio 配音与作曲、ComfyUI 和 PSD 分层。
+description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、异步生图（Gemini、GPT Image、Seedream 5.5 Office 自定义尺寸、Midjourney、Muse）、高清放大、视频生成（全能视频 SD、SD 特价、Wan、可灵、Muse）、Seed Audio 配音与作曲、ComfyUI 和 PSD 分层。
 ---
 
 # Xinbao API
@@ -17,19 +17,22 @@ description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、�
 | 生图模型、质量、尺寸、Seedream 5.5 选型与积分 | [image-models.md](references/image-models.md) |
 | Gemini 异步生图与高清放大 | [async-image-tasks.md](references/async-image-tasks.md) |
 | GPT Image、Seedream 请求 | [async-openai-image-tasks.md](references/async-openai-image-tasks.md) |
+| Midjourney（MJ）版本、比例与多图结果 | [Midjourney](references/async-openai-image-tasks.md#midjourney) |
+| Muse 2.0 生图或视频 | [生图](references/async-openai-image-tasks.md#muse-image-20) · [视频按秒或按次](references/video-doubao.md#muse-video-20) |
 | 生图任务提交响应、查询与结果 | [async-tasks.md](references/async-tasks.md) |
-| 全能视频 SD、SD 特价、Wan、可灵的选型与任务查询 | [视频模型表](references/video-generation.md#模型与输入) |
-| 视频请求、参考素材限制与示例 | [unified 请求体](references/video-doubao.md#unified) |
+| 视频选型、计费与任务查询 | [视频模型表](references/video-generation.md#模型与输入) |
+| 可灵 4.5 多图参考与旧按次模型迁移 | [现行请求](references/video-doubao.md#可灵-45-预览) · [旧 ID](references/video-generation.md#旧模型迁移) |
+| 视频请求、参考素材限制与示例 | [视频请求字段](references/video-doubao.md#unified) |
 | 旧 S2、全能图片2 lite 迁移 | [旧 S2](references/video-generation.md#旧-s2-迁移) · [全能图片2 lite](references/image-models.md#全能图片2-lite-迁移) |
 | Seed Audio 1.5 配音、音效、作曲与音轨解析 | [五种音频模式](references/video-doubao.md#视频配音) |
 | 图片工具、深度视频、PSD 分层 | [comfyui.md](references/comfyui.md) |
 
-新建视频使用 `unified`。客户端默认使用全能官 SD2.5 的 `ty25-sd-2.5-office-720p`。按素材类型与时长选档，填写匹配的 `model` 和 `resolution`。[全能视频 SD](references/video-generation.md#全能视频-sd)
+提交视频任务时，按模型表配对 `model` 和 `resolution`。例如 MiniMax H3V 的 `tyh3-minimaxh3v-2k` 要传 `resolution: "1080p"`。
 
 ## Seedream 5.5 怎么选
 
 - 常规 2K 选 `seedream-5.5`，三款中最便宜。
-- 固定比例需要 3K 时选 `seedream-5.5-office`。支持 1K、2K、3K，传档位和 `aspect_ratio`。
+- 固定比例需要 1.5K 或 3K 时选 `seedream-5.5-office`。支持 1.5K、2K、3K，传档位和 `aspect_ratio`。
 - 自由比例或指定宽高选 `seedream-5.5-office-size`，无 3K 档。传 `size: "宽x高"`，省略 `aspect_ratio`。见 [Office Size 支持范围](references/async-openai-image-tasks.md#自定义尺寸)。
 
 生图统一走异步接口。普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。按所选模型的示例组织提示词。[请求示例](references/async-openai-image-tasks.md#seedream-55)

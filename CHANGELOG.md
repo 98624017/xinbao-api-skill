@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 - 2026-12-29
+
+### 新增
+
+- [Midjourney](API.md#async-openai-image-tasks-midjourney) 和 [Muse image 2.0](API.md#async-openai-image-tasks-muse-image-20) 接入异步生图。Midjourney 支持版本选择、手动参数和多张候选图。
+- [Muse video 2.0](API.md#video-doubao-muse-video-20) 提供按秒和按次两条 720p 路由。图片、视频、音频参考合计最多 10 项。
+
+### 迁移与计价
+
+- [可灵 4.5 预览](API.md#video-doubao-可灵-45-预览) 改用 480p 或 1080p 按秒路由，最多直传 9 张有序原图。旧按次 ID 仅用于历史任务。
+- [Seedream 5.5 Office](API.md#async-openai-image-tasks-固定比例) 最低档改传 `1.5K`。MiniMax H3V 的 `-2k` 路由改传 `1080p`。普通 Wan3.0 的 1080p 档移除 `3:4`。[视频选型](API.md#video-generation-模型与输入)
+- [官方 SD2.6Flash](API.md#video-generation-全能视频-sd) 每输出秒 15.6 积分，含参考视频时为 22.8 积分。[SD2.6flash 特价按秒版](API.md#video-generation-sd-特价) 的模型 ID 仍为 `ty25-seedanceflash-2.5-720p`。
+
 ## 0.5.0 - 2026-12-21
 
 ### 新增
@@ -9,7 +22,7 @@
 ### 改进
 
 - 旧 S2 系列和全能图片2 lite 转为兼容项，停止日常维护，已有集成应尽快切换。[旧 S2 迁移](API.md#video-generation-旧-s2-迁移) · [全能图片2 lite 迁移](API.md#image-models-全能图片2-lite-迁移)
-- 更新 Seedream 5.5 普通版客户端示例。同步第 35 版计价目录，补齐新路由单价和官方 SD 含参考视频的计费规则。[视频模型与积分](API.md#video-generation-模型与输入)
+- 更新 Seedream 5.5 普通版请求示例，补齐新路由单价和官方 SD 含参考视频的计费规则。[视频模型与积分](API.md#video-generation-模型与输入)
 - 在 `seedream-5.5-office-size` 的请求示例旁列出单边、总像素和宽高比限制，补充可用的边界尺寸。[查看支持范围](API.md#async-openai-image-tasks-自定义尺寸)
 
 ## 0.4.1 - 2026-12-17
@@ -42,13 +55,13 @@
 
 ### 迁移
 
-- Seedream 5 Pro 退出客户端新建清单。旧 `async-seedream-pro-submit` 示例可改用 `async-seedream-5-5-submit`，使用 `size: "2K"` 和 `aspect_ratio`。
+- Seedream 5 Pro 的旧 `async-seedream-pro-submit` 示例可改用 `async-seedream-5-5-submit`，使用 `size: "2K"` 和 `aspect_ratio`。
 
 ## 0.2.0 - 2026-12-03
 
 ### 改进
 
-- 按前端名称查找生图和视频模型的 API ID。参考文档提供请求参数、示例、异步任务查询和结果解析。
+- 按模型名称查找生图和视频模型的 API ID。参考文档提供请求参数、示例、异步任务查询和结果解析。
 - 生图新增 Seedream 5.5 与 GPT Image 透明 PNG 示例，Seedream 5 Pro 的竖版示例使用 `9:16`。
 - 视频补齐 O Flash1.2、Magi-2、SD2.0 Fast、SD2.5 Flash、SD2.5 Pro 1080p 和 Wan3.0 VIP 与特价路由。SD2.0 Pro 补充视频和音频参考参数。
 - 图片工具新增 `tmkt` 透明抠图，`qndg` 打光示例省略 `instanceType`。

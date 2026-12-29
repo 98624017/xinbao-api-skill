@@ -1,10 +1,10 @@
 # 生图模型与参数
 
-Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image 和 Seedream 把模型 ID 写入[请求体](async-openai-image-tasks.md)的 `model` 字段。
+Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image、Seedream、Midjourney 和 Muse 把模型 ID 写入[请求体](async-openai-image-tasks.md)的 `model` 字段。
 
 ## 模型与输出参数
 
-| 模型 ID | 显示名称 | 输出参数 |
+| 模型 ID | 模型名称 | 输出参数 |
 | --- | --- | --- |
 | `gemini-3.1-flash-image-preview` | 全能图片2 | Gemini `imageConfig` |
 | `gemini-nano-banana-2.1` | 全能图片2.1 | Gemini `imageConfig` |
@@ -19,8 +19,10 @@ Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image 和 S
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
 | `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
-| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1K`、`2K`、`3K` |
+| `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1.5K`、`2K`、`3K` |
 | `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
+| `mj_fast_imagine` | [Midjourney](async-openai-image-tasks.md#midjourney) | `size` 传比例，`quality` 传 `sd` 或 `hd`，可返回多张候选图 |
+| `muse-image-2.0` | [Muse image 2.0](async-openai-image-tasks.md#muse-image-20) | `size` 传 `1K`、`2K` 或 `4K`，`aspect_ratio` 传固定比例 |
 
 各模型均可使用文本或参考图生成图片。模型可用性以当前账号的 API 响应为准。
 
@@ -62,7 +64,7 @@ Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image 和 S
 | 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
 | --- | --- | --- | --- | ---: |
 | 常规 2K，三款中最便宜 | [`seedream-5.5`](async-openai-image-tasks.md#seedream-55) | `2K` | 固定比例 | 12 |
-| 需要 3K 或 1K 预设 | [`seedream-5.5-office`](async-openai-image-tasks.md#固定比例) | `1K`、`2K`、`3K` | 固定比例 | 1K、2K 为 14.4，3K 为 21 |
+| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](async-openai-image-tasks.md#固定比例) | `1.5K`、`2K`、`3K` | 固定比例 | 1.5K、2K 为 14.4，3K 为 21 |
 | 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](async-openai-image-tasks.md#自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
 
 普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。[三款模型的提示词与请求示例](async-openai-image-tasks.md#seedream-55)
@@ -71,7 +73,7 @@ Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image 和 S
 
 ### Seedream 5.5 Office
 
-Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。Office 预设默认选 `2K` 和 `1:1`。
+Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字符。最多使用 6 张公网参考图。
 
 需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
 

@@ -50,6 +50,8 @@ Base URL 与鉴权见 [接入准备](quickstart.md)。以下任务均使用 `POS
 
 `input_reference` 为单张图 URL 字符串；`text_editable`、`subject_protect_flag` 为 JSON 布尔值。`ori_lang` 可用 `ch`、`chinese_cht`、`en`、`japan`、`korean`。
 
-创建后保存根字段 `id`。查询根字段 `status`：`queued` 为排队、`in_progress` 为运行中、`completed` 为成功、`failed` 为失败；未知状态时保留 ID 与原始响应以便重查。
+创建后保存根字段 `id`。即使创建响应的状态缺失或未知，也用该 ID 查询。若只有嵌套 ID 或上游任务号，受理结果仍不确定，先核对远端任务再决定是否重发。
+
+查询时以根字段 `status` 为准。`queued` 为排队、`in_progress` 为运行中、`completed` 为成功、`failed` 为失败。未知状态时保留 ID 并报告异常，等确认成功后再下载。
 
 成功后依次从 `url`、`video_url`、`result_url`、`metadata.meitu.psd_url` 取得 PSD 下载地址。`metadata.meitu.project_json` 是独立的项目数据，按原结构保留；`video_url` 在此模型中仍指向 PSD 产物。

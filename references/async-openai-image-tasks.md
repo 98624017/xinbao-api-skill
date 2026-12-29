@@ -1,4 +1,4 @@
-# GPT Image 与 Seedream 异步生图
+# GPT Image、Seedream、Midjourney 与 Muse 异步生图
 
 使用 [quickstart.md](quickstart.md) 的 `ASYNC_BASE`：
 
@@ -61,12 +61,12 @@ POST /v1/images/generations
 
 ## Seedream 5.5
 
-普通版的 `size` 固定为大写 `2K`，用 `aspect_ratio` 指定比例。以下示例沿用客户端写法，在 `prompt` 末尾附加英文逗号和比例。
+普通版的 `size` 固定为大写 `2K`。用 `aspect_ratio` 指定比例，`prompt` 填画面描述或编辑指令。
 
 ```json
 {
   "model": "seedream-5.5",
-  "prompt": "生成产品海报，保留包装细节，背景简洁,9:16",
+  "prompt": "生成产品海报，保留包装细节，背景简洁。",
   "response_format": "url",
   "n": 1,
   "size": "2K",
@@ -82,7 +82,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ### 固定比例
 
-选 `1K`、`2K` 或 `3K` 时，`size` 传档位，`aspect_ratio` 传比例。下面用参考图生成横版海报。
+`size` 可选 `1.5K`、`2K` 或 `3K`，`aspect_ratio` 传比例。旧请求中的 `1K` 改传 `1.5K`。下面用参考图生成横版海报。
 
 ```json
 {
@@ -119,6 +119,53 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
   "n": 1,
   "size": "750x8000",
   "watermark": false
+}
+```
+
+## Midjourney
+
+`mj_fast_imagine` 的参考价为 30 积分/次。一次请求可返回多张候选图。
+
+`size` 填两个正整数构成的宽高比，如 `3:2` 或 `85:110`。`quality` 决定清晰度和比例范围，边界值均有效。
+
+| 清晰度 | `quality` | 宽高比 |
+| --- | --- | --- |
+| 标准 | `sd` | `1:14` 至 `14:1` |
+| 高清 | `hd` | `1:4` 至 `4:1` |
+
+用 `style` 指定版本，例如 `style: "8.1"`。也可省略 `style`，在画面描述后用 `--v` 或 `--niji` 指定版本，如 `海边灯塔 --s 150 --v 8.1`。同时指定时，`style` 优先。
+
+文生图省略 `image`。有参考图时，`image` 按顺序传最多 10 个公网 HTTP(S) 图片直链，单张不超过 20 MiB，支持 JPEG、PNG 和 WebP。省略 `n`、`aspect_ratio`、`stream`、`watermark` 和 `base64Array`。
+
+```json
+{
+  "model": "mj_fast_imagine",
+  "prompt": "海边灯塔，晨雾中的暖色灯光 --s 150",
+  "style": "8.1",
+  "quality": "sd",
+  "size": "3:2",
+  "response_format": "url"
+}
+```
+
+任务成功后按顺序读取 `result.data[*].url`，保留[全部图片结果](async-tasks.md#图片结果)。
+
+## Muse image 2.0
+
+`muse-image-2.0` 用于生成静态图，参考价为 9 积分/张。生成视频请用 [Muse video 2.0](video-doubao.md#muse-video-20)。
+
+`size` 可选 `1K`、`2K`、`4K`，`aspect_ratio` 可选 `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9`。
+
+`prompt` 填非空描述或编辑指令。文生图省略 `image`，有参考图时按原顺序传最多 6 个公网 HTTP(S) URL。省略 `quality`、`n`、`watermark`。需要透明背景时可用 [GPT Image](#gpt-image)。
+
+```json
+{
+  "model": "muse-image-2.0",
+  "prompt": "保留咖啡杯的形状，换成浅色木桌背景。",
+  "size": "4K",
+  "aspect_ratio": "9:16",
+  "image": ["https://example.com/cup.png"],
+  "response_format": "url"
 }
 ```
 

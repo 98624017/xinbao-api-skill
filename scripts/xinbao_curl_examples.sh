@@ -16,6 +16,8 @@ Commands:
   async-gpt-image-submit
   async-gpt-image-oai-submit
   async-sunburst-image-submit
+  async-mj-submit                      (Midjourney 8.1, 标准, 3:2)
+  async-muse-image-submit              (Muse image 2.0, 2K, 1:1)
   async-seedream-submit
   async-seedream-5-5-submit              (2K, 三款中最便宜)
   async-seedream-5-5-office-submit       (固定比例, 3K, 16:9)
@@ -25,6 +27,10 @@ Commands:
   seedance-office-video       (全能官SD2.5, 720p)
   sd-video                    (SD2.5pro 特价, 480p)
   minimax-video
+  minimax-h3v-video           (MiniMax H3V, 1080p)
+  kling-video                 (可灵 4.5 预览, 1080p)
+  muse-video                  (Muse video 2.0, 按秒, 720p)
+  muse-per-call-video         (Muse video 2.0, 按次, 720p)
   wan-video                   (Wan3.0)
   happywan-video              (HappyWan 全参版, 480p)
   happywan-image-audio-video  (HappyWan 图音版, 720p)
@@ -42,9 +48,11 @@ case "${1:---help}" in
   -h|--help) usage; exit 0 ;;
   magi-video) printf 'magi-video 示例已停用。请用 --help 查看可选的视频命令。\n' >&2; exit 2 ;;
   chat|async-image-submit|async-nb3-submit|async-nb3-vip-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
+  async-mj-submit|async-muse-image-submit|\
   async-sunburst-image-submit|async-seedream-submit|async-seedream-5-5-submit|\
   async-seedream-5-5-office-submit|async-seedream-5-5-office-size-submit|\
   async-image-poll|async-image-batch-get|seedance-office-video|seedance-video|sd-video|minimax-video|\
+  minimax-h3v-video|kling-video|muse-video|muse-per-call-video|\
   wan-video|happywan-video|happywan-image-audio-video|happywan-special-video|omni-video|video-poll|comfyui) ;;
   *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
@@ -159,6 +167,33 @@ async_sunburst_image_submit() {
     }'
 }
 
+async_mj_submit() {
+  curl -sS "$ASYNC_BASE/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "mj_fast_imagine",
+      "prompt": "海边灯塔，晨雾中的暖色灯光 --s 150",
+      "style": "8.1",
+      "quality": "sd",
+      "size": "3:2",
+      "response_format": "url"
+    }'
+}
+
+async_muse_image_submit() {
+  curl -sS "$ASYNC_BASE/v1/images/generations" \
+    -H "$(auth_header)" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "muse-image-2.0",
+      "prompt": "一只青瓷咖啡杯放在浅色木桌上，晨光从窗边照入。",
+      "size": "2K",
+      "aspect_ratio": "1:1",
+      "response_format": "url"
+    }'
+}
+
 async_seedream_submit() {
   curl -sS "${ASYNC_BASE}/v1/images/generations" \
     -H "$(auth_header)" \
@@ -179,7 +214,7 @@ async_seedream_5_5_submit() {
     -H 'Content-Type: application/json' \
     -d '{
       "model": "seedream-5.5",
-      "prompt": "一张简洁的咖啡产品海报，柔和自然光,1:1",
+      "prompt": "一张简洁的咖啡产品海报，柔和自然光。",
       "size": "2K",
       "aspect_ratio": "1:1",
       "n": 1,
@@ -269,16 +304,17 @@ sd_video_create() {
     }'
 }
 
-minimax_video_create() {
+text_video_create() {
+  local model="$1" resolution="$2"
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
     -H 'Content-Type: application/json' \
     -d '{
-      "model": "ty-minimaxh3",
+      "model": "'"$model"'",
       "prompt": "清晨的森林，镜头缓慢穿过树木，阳光洒落。",
       "duration": 6,
       "aspect_ratio": "16:9",
-      "resolution": "2K"
+      "resolution": "'"$resolution"'"
     }'
 }
 
@@ -364,6 +400,8 @@ case "${1:-}" in
   async-gpt-image-submit) async_gpt_image_submit ;;
   async-gpt-image-oai-submit) async_gpt_image_oai_submit ;;
   async-sunburst-image-submit) async_sunburst_image_submit ;;
+  async-mj-submit) async_mj_submit ;;
+  async-muse-image-submit) async_muse_image_submit ;;
   async-seedream-submit) async_seedream_submit ;;
   async-seedream-5-5-submit) async_seedream_5_5_submit ;;
   async-seedream-5-5-office-submit) async_seedream_5_5_office_submit ;;
@@ -376,7 +414,11 @@ case "${1:-}" in
     ;;
   seedance-office-video) sd_video_create ty25-sd-2.5-office-720p ;;
   sd-video) sd_video_create ty25-seedance-2.5-480p ;;
-  minimax-video) minimax_video_create ;;
+  minimax-video) text_video_create ty-minimaxh3 2K ;;
+  minimax-h3v-video) text_video_create tyh3-minimaxh3v-2k 1080p ;;
+  kling-video) text_video_create ty25-kl4.5-1080p 1080p ;;
+  muse-video) text_video_create tymu-muse2-video-720p 720p ;;
+  muse-per-call-video) text_video_create tymu-muse2c-video-720p 720p ;;
   wan-video) wan_video_create ;;
   happywan-video) happywan_video_create tyw3-wan4.0-480p ;;
   happywan-image-audio-video) happywan_video_create tyw3a-wan4.0-720p ;;

@@ -20,7 +20,7 @@ GET 请求只需鉴权头。
 | --- | --- | --- |
 | 多模态聊天 | `MAIN_BASE` | `POST /v1/chat/completions` |
 | Gemini 异步生图 | `ASYNC_BASE` | `POST /v1beta/models/{model}:generateContent` |
-| GPT Image、Seedream 异步生图 | `ASYNC_BASE` | `POST /v1/images/generations` |
+| GPT Image、Seedream、Midjourney、Muse 异步生图 | `ASYNC_BASE` | `POST /v1/images/generations` |
 | 生图单任务查询 | `ASYNC_BASE` | `GET /v1/tasks/{id}` |
 | 生图批量查询 | `ASYNC_BASE` | `POST /v1/tasks/batch-get` |
 | 生图首图跳转 | `ASYNC_BASE` | `GET /v1/tasks/{id}/content` |

@@ -66,4 +66,4 @@ POST /v1/chat/completions
 - SSE：逐条解析 `data:` JSON，拼接 `choices[*].delta.content`，收到 `[DONE]` 后结束；中途断流应报告结果不完整。
 - 完整 JSON：读取 `choices[0].message.content`。
 - content 为字符串时直接使用；为数组时只拼接 `type: "text"` 的 `text`。
-- 结构化输出再按目标 schema 校验。响应 `model` 可能是渠道映射后的 ID，与请求值不同。
+- 结构化输出再按目标 schema 校验。响应中的 `model` 可能与请求 ID 不同。

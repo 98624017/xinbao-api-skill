@@ -1,5 +1,5 @@
 {
-  "pricingCatalogRevision": 35,
+  "pricingCatalogRevision": 40,
   "chat": {
     "base": "MAIN_BASE",
     "path": "/v1/chat/completions",
@@ -68,19 +68,18 @@
         "selection": "常规 2K，三款 5.5 中最便宜",
         "creditsPerImage": 12,
         "size": ["2K"],
-        "promptSuffix": ",{ratio}",
+        "promptSuffix": "",
         "required": ["aspect_ratio"]
       },
       "seedream-5.5-office": {
         "label": "Seedream 5.5 Office",
         "selection": "固定比例，支持 3K",
         "input": "preset",
-        "size": ["1K", "2K", "3K"],
+        "size": ["1.5K", "2K", "3K"],
         "required": ["aspect_ratio"],
-        "defaults": {"size": "2K", "aspect_ratio": "1:1"},
         "promptSuffix": "",
         "maxPromptChars": 5000,
-        "creditsPerImage": {"1K": 14.4, "2K": 14.4, "3K": 21}
+        "creditsPerImage": {"1.5K": 14.4, "2K": 14.4, "3K": 21}
       },
       "seedream-5.5-office-size": {
         "label": "Seedream 5.5 Office Size",
@@ -99,6 +98,41 @@
       }
     }
   },
+  "midjourney": {
+    "base": "ASYNC_BASE",
+    "path": "/v1/images/generations",
+    "models": {
+      "mj_fast_imagine": {
+        "label": "Midjourney",
+        "fixedFields": {"response_format": "url"},
+        "styleExample": "8.1",
+        "manualVersion": {"omit": ["style"], "promptFlags": ["--v", "--niji"]},
+        "sizeFormat": "{width}:{height}",
+        "quality": ["sd", "hd"],
+        "maxLongToShortRatio": {"sd": 14, "hd": 4},
+        "maxReferenceImages": 10,
+        "maxReferenceImageMiB": 20,
+        "mimeType": ["image/jpeg", "image/png", "image/webp"],
+        "omit": ["n", "aspect_ratio", "stream", "watermark", "base64Array"],
+        "creditsPerCall": 30
+      }
+    }
+  },
+  "museImage": {
+    "base": "ASYNC_BASE",
+    "path": "/v1/images/generations",
+    "models": {
+      "muse-image-2.0": {
+        "label": "Muse image 2.0",
+        "fixedFields": {"response_format": "url"},
+        "size": ["1K", "2K", "4K"],
+        "presetRatios": ["1:1", "3:4", "4:3", "9:16", "16:9", "21:9"],
+        "maxReferenceImages": 6,
+        "omit": ["quality", "n", "watermark"],
+        "creditsPerImage": 9
+      }
+    }
+  },
   "video": {
     "base": "MAIN_BASE",
     "path": "/v1/videos",
@@ -111,9 +145,9 @@
       "ty25-sd-2.5-office-720p": {"label": "全能官SD2.5", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 39},
       "ty25-sdflash-2.5-office-720p": {"label": "全能官SD2.5Flash", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 33},
       "ty25-sd-2.6-office-720p": {"label": "全能官SD2.6", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 39, "referenceVideoCredits": 57},
-      "ty25-sdflash-2.6-office-720p": {"label": "全能官SD2.6Flash", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 12, "referenceVideoCredits": 18},
-      "ty25a-seedance-2.6-720p": {"label": "SD2.6pro特价(图音版)", "format": "unified", "resolution": ["720p"], "omit": ["reference_videos"], "creditsPerOutputSecond": 33},
-      "ty25-seedanceflash-2.5-720p": {"label": "SD2.5flash特价", "format": "unified", "resolution": ["720p"], "creditsPerSecond": 27},
+      "ty25-sdflash-2.6-office-720p": {"label": "全能官SD2.6Flash", "format": "unified", "resolution": ["720p"], "creditsPerOutputSecond": 15.6, "referenceVideoCredits": 22.8},
+      "ty25a-seedance-2.6-720p": {"label": "SD2.6pro特价(图音版)", "format": "unified", "resolution": ["720p"], "maxReferenceVideos": 5, "referenceVideosRequireChannelSupport": true, "creditsPerOutputSecond": 33},
+      "ty25-seedanceflash-2.5-720p": {"label": "SD2.6flash特价", "format": "unified", "resolution": ["720p"], "creditsPerSecond": 27},
       "ty25-seedance-2.5-480p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["480p"], "creditsPerSecond": 33},
       "ty25-seedance-2.5-720p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["720p"], "creditsPerSecond": 33},
       "ty25-seedance-2.5-1080p": {"label": "SD2.5pro特价", "format": "unified", "resolution": ["1080p"], "creditsPerSecond": 48},
@@ -127,10 +161,41 @@
       "tyom-gemini-omni-1.2-flash-4k": {"label": "O Flash1.2(次)", "format": "unified", "resolution": ["4K"]},
       "ty-minimaxh3": {"label": "Minimax H3(图音·次)", "format": "unified", "resolution": ["2K"]},
       "tyh3-minimaxh3v-768p": {"label": "Minimax H3(全参·次)", "format": "unified", "resolution": ["768p"]},
-      "tyh3-minimaxh3v-2k": {"label": "Minimax H3(全参·次)", "format": "unified", "resolution": ["2K"]},
-      "ty25-kl4.5c-480p": {"label": "可灵4.5预览(图文·次)", "format": "unified", "resolution": ["480p"], "creditsPerCall": 210, "duration": {"minSeconds": 4, "maxSeconds": 45}, "maxReferenceImages": 2, "omit": ["audio", "reference_videos", "reference_audios"]},
+      "tyh3-minimaxh3v-2k": {"label": "Minimax H3(全参·次)", "format": "unified", "resolution": ["1080p"]},
+      "ty25-kl4.5-480p": {"label": "可灵4.5预览(图文)", "format": "unified", "resolution": ["480p"], "creditsPerOutputSecond": 15, "duration": {"minSeconds": 4, "maxSeconds": 45}, "maxReferenceImages": 9, "omit": ["audio", "reference_videos", "reference_audios"]},
+      "ty25-kl4.5-1080p": {"label": "可灵4.5预览(图文)", "format": "unified", "resolution": ["1080p"], "creditsPerOutputSecond": 30, "duration": {"minSeconds": 4, "maxSeconds": 45}, "maxReferenceImages": 9, "omit": ["audio", "reference_videos", "reference_audios"]},
+      "tymu-muse2-video-720p": {
+        "label": "Muse video 2.0",
+        "format": "unified",
+        "resolution": ["720p"],
+        "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        "duration": {"minSeconds": 4, "maxSeconds": 60},
+        "maxReferenceImages": 10,
+        "maxReferenceVideos": 5,
+        "maxReferenceAudios": 5,
+        "maxReferencesTotal": 10,
+        "maxTotalVideoSeconds": 60,
+        "maxTotalAudioSeconds": 30,
+        "omit": ["audio"],
+        "creditsPerOutputSecond": 10.8
+      },
+      "tymu-muse2c-video-720p": {
+        "label": "Muse video 2.0(次)",
+        "format": "unified",
+        "resolution": ["720p"],
+        "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        "duration": {"minSeconds": 4, "maxSeconds": 30},
+        "maxReferenceImages": 10,
+        "maxReferenceVideos": 5,
+        "maxReferenceAudios": 5,
+        "maxReferencesTotal": 10,
+        "maxTotalVideoSeconds": 60,
+        "maxTotalAudioSeconds": 30,
+        "omit": ["audio"],
+        "creditsPerCall": 120
+      },
       "tyw3-wan3.0-720p": {"label": "Wan3.0", "format": "unified", "resolution": ["720p"]},
-      "tyw3-wan3.0-1080p": {"label": "Wan3.0", "format": "unified", "resolution": ["1080p"]},
+      "tyw3-wan3.0-1080p": {"label": "Wan3.0", "format": "unified", "resolution": ["1080p"], "aspectRatios": ["16:9", "4:3", "1:1", "9:16"]},
       "tyw3-wan3.0vip-720p": {"label": "Wan3.0", "format": "unified", "resolution": ["720p"]},
       "tyw3-wan3.0vip-1080p": {"label": "Wan3.0", "format": "unified", "resolution": ["1080p"]},
       "tyw3-wan3c-720p": {"label": "Wan3.0特价(次)", "format": "unified", "resolution": ["720p"]},
@@ -151,6 +216,7 @@
       "seedance-2.5-720p": {"label": "全能视频S2.5", "format": "content", "legacy": true},
       "ty25-seedanceflash-2.5-480p": {"label": "SD2.5flash特价", "format": "unified", "resolution": ["480p"], "legacy": true},
       "ty-sd2fastc": {"label": "SD2.0fast特价(次)", "format": "unified", "resolution": ["480p", "720p"], "legacy": true},
+      "ty25-kl4.5c-480p": {"label": "可灵4.5预览(图文·次)", "format": "unified", "resolution": ["480p"], "legacy": true},
       "tyau-seed-audio-1.5": {
         "label": "Seed Audio 1.5",
         "format": "dubbing",

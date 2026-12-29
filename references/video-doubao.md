@@ -4,18 +4,20 @@
 
 ## unified
 
-本节适用于模型表中标为 unified 的路由。核心字段为 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio`、分辨率字符串 `resolution`。[模型表](video-generation.md)
+视频生成请求包含 `model`、非空 `prompt`、整数秒 `duration`、比例字符串 `aspect_ratio` 和分辨率字符串 `resolution`。各模型的可选值见[模型表](video-generation.md#模型与输入)。
 
 | 可选字段 | 类型 |
 | --- | --- |
 | `reference_image_urls` | 图片 URL 字符串数组 |
 | `reference_videos` | 视频 URL 字符串数组 |
 | `reference_audios` | 音频 URL 字符串数组，O Flash1.2 省略 |
-| `audio` | 控制生成声音的布尔值，MiniMax H3、H3V 和可灵 4.5 省略 |
+| `audio` | 控制生成声音的布尔值，MiniMax H3、H3V、可灵 4.5 和 Muse video 2.0 省略 |
 
 参考数组只传公网 HTTP(S) URL，保持各类素材的原顺序。按模型表选择支持的素材，省略空数组。纯文生省略全部参考字段。
 
-分辨率与请求 ID 对应，保留枚举大小写：H3 / H3V 的高分辨率为 `"2K"`，O Flash1.2 的 4K 请求为 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
+MiniMax H3 图音版 `ty-minimaxh3` 仍传 `resolution: "2K"`。H3V 全参版的 `tyh3-minimaxh3v-2k` 保留原 ID，`resolution` 从 `"2K"` 改为 `"1080p"`。`tyh3-minimaxh3v-768p` 仍传 `"768p"`。
+
+O Flash1.2 的 4K 请求使用 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
 
 O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` 或 `"9:16"`。H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
@@ -71,18 +73,42 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 ### 可灵 4.5 预览
 
-`ty25-kl4.5c-480p` 只用 `480p`，支持 4–45 秒，参考单价为 210 积分/次。`reference_image_urls` 可省略，可传一张首帧，或按顺序传首帧与尾帧。首帧决定输出画幅。省略 `audio`、`reference_videos` 和 `reference_audios`。
+`ty25-kl4.5-480p` 和 `ty25-kl4.5-1080p` 均支持 4–45 秒，参考单价分别为 15 和 30 积分/输出秒。
 
-需要复现桌面客户端的多图拼板时，先将 2–9 张原图按目标 `aspect_ratio` 合成一张 JPEG，再上传并作为单张首帧提交。
+用 `aspect_ratio` 指定视频画幅。`reference_image_urls` 最多传 9 张参考图，每张图对应一个 URL。提示词中的 `[@1]`、`[@2]` 按数组顺序指代图片。纯文生省略图片数组。两档都省略 `audio`、`reference_videos` 和 `reference_audios`。
 
 ```json
 {
-  "model": "ty25-kl4.5c-480p",
-  "prompt": "镜头由展台正面平稳转到侧面。",
+  "model": "ty25-kl4.5-1080p",
+  "prompt": "将 [@1] 中的咖啡杯放在 [@2] 的木桌上，镜头缓慢推近。",
   "duration": 10,
   "aspect_ratio": "16:9",
-  "resolution": "480p",
-  "reference_image_urls": ["https://example.com/first.jpg", "https://example.com/last.jpg"]
+  "resolution": "1080p",
+  "reference_image_urls": ["https://example.com/cup.jpg", "https://example.com/table.jpg"]
+}
+```
+
+### Muse video 2.0
+
+两条路由均传 `resolution: "720p"`，`aspect_ratio` 可选 `16:9`、`9:16`、`1:1`、`4:3` 或 `3:4`。可传音频参考 `reference_audios`，省略生成声音的开关 `audio`。
+
+| `model` | 输出时长 | 参考单价 |
+| --- | --- | --- |
+| `tymu-muse2-video-720p` | 4–60 秒 | 10.8 积分/输出秒 |
+| `tymu-muse2c-video-720p` | 4–30 秒 | 120 积分/次 |
+
+每次最多 10 张图、5 段视频、5 段音频，三类合计最多 10 项。例如传入 1 段视频和 1 段音频后，还能传 8 张图。每段时长须大于 0，视频累计最多 60 秒，音频累计最多 30 秒，分别计算，与输出时长无关。
+
+```json
+{
+  "model": "tymu-muse2c-video-720p",
+  "prompt": "保持参考图里的杯身纹理，沿用参考视频的运镜和音频的节奏。",
+  "duration": 15,
+  "aspect_ratio": "3:4",
+  "resolution": "720p",
+  "reference_image_urls": ["https://example.com/cup.jpg"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/sound.mp3"]
 }
 ```
 
@@ -137,7 +163,7 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 `content` 是旧 S2 的兼容格式。迁移时按表替换 `model`、补上 `resolution`，再按下表改写提交字段。[旧 S2 模型迁移表](video-generation.md#旧-s2-迁移)
 
-| 旧字段 | `unified` 字段 |
+| 旧字段 | 新请求字段 |
 | --- | --- |
 | `prompt` 或 `content` 中的 `text` 项 | `prompt` |
 | `ratio` | `aspect_ratio` |
@@ -148,11 +174,11 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 各参考数组保持原顺序，省略空数组和旧 `content`。`duration` 仍填整数秒，以所选模型的时长范围为准。[全能视频 SD 请求示例](#全能视频-sd-示例)
 
-官方 SD 将图片作为普通参考。旧请求依赖 `first_frame` 或 `last_frame` 时，请重新选择支持首尾帧的模型。可灵 4.5 预览支持两张图片作为首尾帧，分辨率为 `480p`。[可灵 4.5 请求与限制](#可灵-45-预览)
+官方 SD 和现行可灵 4.5 路由都把图片作为普通参考。旧请求依赖 `first_frame` 或 `last_frame` 时，需要单独确认目标模型支持首尾帧控制，不能直接按图片顺序迁移。
 
 ## 视频配音
 
-Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。视频相关任务需保留原视频，供预览和导出。
+Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选择。任务完成后返回一条合成音轨。需要带配音的视频时，将该音轨与原视频合并。
 
 ### 模式与参数
 
@@ -199,15 +225,15 @@ Seed Audio 1.5 的五种功能共用 `tyau-seed-audio-1.5`，通过 `mode` 选�
 
 - 只附实际用到的音频，在提示词里说明各自用途。删除或调换音频后按最终顺序重排引用编号。
 - 同一角色用同一称呼。每句写明起止秒数、说话人和台词。时间标记用于引导开口，快速对白可能偏晚。
-- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。需严格静音的区间可在导出时静音。
+- 长片可按场景拆分。人物持续开口时，模型可能在留白处补出对白。
 
 ### 提交与查询
 
-将 `NEW_API_BASE` 设为 New API 服务根地址，例如 `https://api.xinbao-ai.com`，末尾省略 `/` 和 `/v1`。`NEW_API_KEY` 填有权调用该模型的令牌。创建和查询使用同一服务与令牌。
+按[接入入口](quickstart.md#鉴权与-base-url)设置 `MAIN_BASE` 和 `XINBAO_API_KEY`。创建和查询使用同一地址与密钥。
 
 ```bash
-curl -sS -i "$NEW_API_BASE/v1/videos" \
-  -H "Authorization: Bearer $NEW_API_KEY" \
+curl -sS -i "$MAIN_BASE/v1/videos" \
+  -H "Authorization: Bearer $XINBAO_API_KEY" \
   -H "Content-Type: application/json" \
   --data-binary @request.json
 ```
@@ -224,23 +250,23 @@ curl -sS -i "$NEW_API_BASE/v1/videos" \
 }
 ```
 
-用原任务 ID 查询，建议每 5 秒查一次。客户端重启后可从已保存的 ID 恢复。
+用原任务 ID 查询，建议每 5 秒查一次。查询中断后继续使用同一 ID。
 
 ```bash
 TASK_ID='task_example'
-curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
-  -H "Authorization: Bearer $NEW_API_KEY"
+curl -sS -i "$MAIN_BASE/v1/videos/$TASK_ID" \
+  -H "Authorization: Bearer $XINBAO_API_KEY"
 ```
 
-状态决定是否继续查询。`progress` 仅用于展示，任务失败时也可能为 100。
+根据 `status` 判断是否继续查询。任务失败时 `progress` 也可能为 100。
 
-| `status` | 客户端处理 |
+| `status` | 处理方式 |
 | --- | --- |
-| `queued` | 显示排队中，继续查询。 |
-| `in_progress` | 显示生成中，进度到 99 时继续等待。 |
+| `queued` | 任务排队中，继续查询。 |
+| `in_progress` | 任务生成中，继续查询。 |
 | `completed` | 取得有效音频链接后停止轮询。链接缺失时保留 ID 并重新查询。 |
 | `failed` | 停止轮询，读取 `error.message` 和 `error.code`。 |
-| `unknown` | 保留 ID 稍后再查。持续无法确认时提供手动刷新入口。 |
+| `unknown` | 保留任务 ID，稍后再查。 |
 
 ### 音频结果
 
@@ -264,27 +290,25 @@ curl -sS -i "$NEW_API_BASE/v1/videos/$TASK_ID" \
 }
 ```
 
-1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。`metadata.media_type` 为 `audio` 时使用音频播放器，即使 `object` 为 `video`。
-2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。直接请求该链接，省略 `/content` 后缀和 New API 令牌。需要长期保存时，在链接到期前下载。
+1. 优先读取 `audio_url`。可回退到 `url`、`video_url`、`result_url` 或 `metadata.url`。即使 `object` 为 `video`，只要 `metadata.media_type` 为 `audio`，结果就是音频。
+2. 将完整签名链接保存为 `AUDIO_URL`，保留查询参数和原始编码。在链接到期前直接下载，无需追加 `/content` 或携带 API 密钥。
 3. 按文件实际格式解码，时长以解码结果为准。翻译配音的地址即使以 `.mp3` 结尾，也可能返回 WAV。
 
 ```bash
 curl -fsSL "$AUDIO_URL" -o result.audio
 ```
 
-预览时将原视频静音，从相同时间点播放新音轨。导出时用新音轨替换原音轨。
-
 ### 错误与重试
 
 先检查 HTTP 状态，再处理任务状态。JSON 错误可读顶层 `message` 和 `code`，也兼容 `error.message` 和 `error.code`。网关错误可能返回非 JSON 响应。
 
-| 场景 | 客户端处理 |
+| 场景 | 处理方式 |
 | --- | --- |
 | 创建返回 `400` 或 `422`，明确为参数错误 | 核对模式、素材数量、编号和时长，修正后提交。 |
-| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 标为「受理未知」，保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
+| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
 | 已取得 ID，查询时断连、超时或遇到临时服务器错误 | 逐步延长查询间隔，只重试该 ID 的 GET 请求。 |
 | 收到 `401` 或 `403` | 核对令牌和模型访问权限。有 ID 时恢复权限后继续查询。 |
-| 任务进入 `failed` | 展示失败原因。缺少错误详情时保留任务 ID 供排查。 |
+| 任务进入 `failed` | 停止轮询，保留错误信息和任务 ID 供排查。 |
 
 ### 其他请求示例
 

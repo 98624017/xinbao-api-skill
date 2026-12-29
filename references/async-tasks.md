@@ -1,6 +1,6 @@
 # 异步生图任务流
 
-Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [quickstart.md](quickstart.md) 中的 `ASYNC_BASE`。
+Gemini、GPT Image、Seedream、Midjourney 和 Muse 生图共用以下任务接口，Base URL 为 [quickstart.md](quickstart.md) 中的 `ASYNC_BASE`。
 
 ## 提交响应
 
@@ -45,7 +45,9 @@ Gemini、GPT Image、Seedream 共用以下任务接口，Base URL 为 [quickstar
 | 模型族 | 成功任务中的 URL |
 | --- | --- |
 | Gemini | 跳过 `thought: true` 的 part，再读取 `candidates[*].content.parts[*].inlineData.data` |
-| GPT Image、Seedream | `result.data[*].url` |
+| GPT Image、Seedream、Midjourney、Muse image 2.0 | `result.data[*].url` |
+
+Midjourney 一次请求可能返回多张候选图。按顺序保留全部有效 URL。若只返回一张拼合图，按一张图片处理。
 
 批量响应在 `items[*]` 内使用同样路径。需要首图时，可在成功后请求 `content_url` 或 `GET /v1/tasks/{id}/content`：`302` 的 `Location` 为图片地址；`409 task_not_ready` 表示结果尚未就绪。
 
