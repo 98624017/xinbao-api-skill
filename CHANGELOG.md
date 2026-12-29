@@ -1,17 +1,22 @@
 # Changelog
 
+## 0.6.1 - 2026-12-29
+
+### 接入指南
+
+- 精简模型表和请求示例说明，方便按[图片尺寸与比例](API.md#image-models-模型与输出参数)或[视频时长与参考素材上限](API.md#video-generation-模型与输入)选择模型。
+
 ## 0.6.0 - 2026-12-29
 
 ### 新增
 
 - [Midjourney](API.md#async-openai-image-tasks-midjourney) 和 [Muse image 2.0](API.md#async-openai-image-tasks-muse-image-20) 接入异步生图。Midjourney 支持版本选择、手动参数和多张候选图。
-- [Muse video 2.0](API.md#video-doubao-muse-video-20) 提供按秒和按次两条 720p 路由。图片、视频、音频参考合计最多 10 项。
+- [Muse video 2.0](API.md#video-doubao-muse-video-20) 提供两种 720p 模型，输出时长分别为 4–60 秒和 4–30 秒。图片、视频、音频参考合计最多 10 项。
 
-### 迁移与计价
+### 参数变更
 
-- [可灵 4.5 预览](API.md#video-doubao-可灵-45-预览) 改用 480p 或 1080p 按秒路由，最多直传 9 张有序原图。旧按次 ID 仅用于历史任务。
+- [可灵 4.5 预览](API.md#video-doubao-可灵-45-预览) 支持 480p 和 1080p，最多按顺序传入 9 张参考图。
 - [Seedream 5.5 Office](API.md#async-openai-image-tasks-固定比例) 最低档改传 `1.5K`。MiniMax H3V 的 `-2k` 路由改传 `1080p`。普通 Wan3.0 的 1080p 档移除 `3:4`。[视频选型](API.md#video-generation-模型与输入)
-- [官方 SD2.6Flash](API.md#video-generation-全能视频-sd) 每输出秒 15.6 积分，含参考视频时为 22.8 积分。[SD2.6flash 特价按秒版](API.md#video-generation-sd-特价) 的模型 ID 仍为 `ty25-seedanceflash-2.5-720p`。
 
 ## 0.5.0 - 2026-12-21
 
@@ -22,7 +27,7 @@
 ### 改进
 
 - 旧 S2 系列和全能图片2 lite 转为兼容项，停止日常维护，已有集成应尽快切换。[旧 S2 迁移](API.md#video-generation-旧-s2-迁移) · [全能图片2 lite 迁移](API.md#image-models-全能图片2-lite-迁移)
-- 更新 Seedream 5.5 普通版请求示例，补齐新路由单价和官方 SD 含参考视频的计费规则。[视频模型与积分](API.md#video-generation-模型与输入)
+- 更新 [Seedream 5.5 普通版请求示例](API.md#async-openai-image-tasks-seedream-55)。
 - 在 `seedream-5.5-office-size` 的请求示例旁列出单边、总像素和宽高比限制，补充可用的边界尺寸。[查看支持范围](API.md#async-openai-image-tasks-自定义尺寸)
 
 ## 0.4.1 - 2026-12-17
@@ -36,9 +41,9 @@
 ### 新增
 
 - [在线 API 文档](https://doc.xinbao-ai.com/) 随主分支更新，页首显示版本号、日期和 Skill 链接。
-- Seedream 5.5 新增两款 Office。[普通版](API.md#async-openai-image-tasks-seedream-55) 2K 最便宜，需要 3K 选 [Office](API.md#async-openai-image-tasks-固定比例)，自由比例选 [Office Size](API.md#async-openai-image-tasks-自定义尺寸)（无 3K 档）。[对比尺寸与积分](API.md#image-models-seedream-55-怎么选)
+- Seedream 5.5 新增两款 Office。需要 3K 选 [Office](API.md#async-openai-image-tasks-固定比例)，自定义宽高选 [Office Size](API.md#async-openai-image-tasks-自定义尺寸)。[对比尺寸](API.md#image-models-seedream-55-怎么选)
 - [全能图片3Vip](API.md#async-image-tasks-常规生图) 与全能图片3共用生图和[高清放大](API.md#async-image-tasks-高清放大)请求格式。
-- HappyWan 新增[图音版](API.md#video-doubao-happywan-图音版)和[按次特价版](API.md#video-doubao-happywan-全参版与特价版)。
+- HappyWan 新增[图音版](API.md#video-doubao-happywan-图音版)和[特价版](API.md#video-doubao-happywan-全参版与特价版)。
 - [Seed Audio 1.5](API.md#video-doubao-视频配音) 支持视频配音。
 
 ## 0.3.0 - 2026-12-10

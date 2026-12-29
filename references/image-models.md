@@ -18,7 +18,7 @@ Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image、See
 | `gpt-image-2.6-sunburst-oai` | 全能图片G2.6 S OAI | `size`，`quality: low / medium / high` |
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
-| `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
+| `seedream-5.5` | Seedream 5.5 | 固定比例，仅 `2K` |
 | `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1.5K`、`2K`、`3K` |
 | `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
 | `mj_fast_imagine` | [Midjourney](async-openai-image-tasks.md#midjourney) | `size` 传比例，`quality` 传 `sd` 或 `hd`，可返回多张候选图 |
@@ -61,11 +61,11 @@ Gemini 把模型 ID 写入[请求路径](async-image-tasks.md)。GPT Image、See
 
 ### Seedream 5.5 怎么选
 
-| 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
-| --- | --- | --- | --- | ---: |
-| 常规 2K，三款中最便宜 | [`seedream-5.5`](async-openai-image-tasks.md#seedream-55) | `2K` | 固定比例 | 12 |
-| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](async-openai-image-tasks.md#固定比例) | `1.5K`、`2K`、`3K` | 固定比例 | 1.5K、2K 为 14.4，3K 为 21 |
-| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](async-openai-image-tasks.md#自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
+| 需求 | 请求 `model` | `size` | `aspect_ratio` |
+| --- | --- | --- | --- |
+| 常规 2K | [`seedream-5.5`](async-openai-image-tasks.md#seedream-55) | `2K` | 固定比例 |
+| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](async-openai-image-tasks.md#固定比例) | `1.5K`、`2K`、`3K` | 固定比例 |
+| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](async-openai-image-tasks.md#自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 |
 
 普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。[三款模型的提示词与请求示例](async-openai-image-tasks.md#seedream-55)
 
@@ -77,4 +77,4 @@ Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字�
 
 需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
 
-自定义尺寸统一按每张 14.4 积分估算。单边、总像素和宽高比限制见 [Office Size 支持范围](async-openai-image-tasks.md#自定义尺寸)。
+单边、总像素和宽高比限制见 [Office Size 支持范围](async-openai-image-tasks.md#自定义尺寸)。

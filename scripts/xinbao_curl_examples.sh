@@ -19,7 +19,7 @@ Commands:
   async-mj-submit                      (Midjourney 8.1, 标准, 3:2)
   async-muse-image-submit              (Muse image 2.0, 2K, 1:1)
   async-seedream-submit
-  async-seedream-5-5-submit              (2K, 三款中最便宜)
+  async-seedream-5-5-submit              (固定比例, 2K)
   async-seedream-5-5-office-submit       (固定比例, 3K, 16:9)
   async-seedream-5-5-office-size-submit  (自由比例, 750x8000, 无 3K 档)
   async-image-poll <task_id>
@@ -29,12 +29,12 @@ Commands:
   minimax-video
   minimax-h3v-video           (MiniMax H3V, 1080p)
   kling-video                 (可灵 4.5 预览, 1080p)
-  muse-video                  (Muse video 2.0, 按秒, 720p)
-  muse-per-call-video         (Muse video 2.0, 按次, 720p)
+  muse-video                  (Muse video 2.0, 720p, 4–60 秒)
+  muse-per-call-video         (Muse video 2.0, 720p, 4–30 秒)
   wan-video                   (Wan3.0)
   happywan-video              (HappyWan 全参版, 480p)
   happywan-image-audio-video  (HappyWan 图音版, 720p)
-  happywan-special-video      (HappyWan 特价按次, 720p)
+  happywan-special-video      (HappyWan 特价版, 720p)
   omni-video                  (O Flash 1.2)
   video-poll <task_id>
   comfyui

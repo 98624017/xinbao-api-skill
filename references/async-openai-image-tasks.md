@@ -39,7 +39,7 @@ POST /v1/images/generations
 
 ## Seedream 通用字段
 
-常规 2K 选最便宜的 `seedream-5.5`。固定比例需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，无 3K 档。详见[三款 5.5 的参数和参考积分](image-models.md#seedream-55-怎么选)。
+常规 2K 选 `seedream-5.5`。固定比例需要 1.5K 或 3K 选 `seedream-5.5-office`。自定义宽高选 `seedream-5.5-office-size`。详见[三款 5.5 的参数对比](image-models.md#seedream-55-怎么选)。
 
 每次生成一张。传非空 `prompt`、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图用 `image` 数组，最多 6 个公网 HTTP(S) URL。单张也用数组，文生图省略 `image`。
 
@@ -124,7 +124,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ## Midjourney
 
-`mj_fast_imagine` 的参考价为 30 积分/次。一次请求可返回多张候选图。
+`mj_fast_imagine` 一次请求可返回多张候选图。
 
 `size` 填两个正整数构成的宽高比，如 `3:2` 或 `85:110`。`quality` 决定清晰度和比例范围，边界值均有效。
 
@@ -152,7 +152,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ## Muse image 2.0
 
-`muse-image-2.0` 用于生成静态图，参考价为 9 积分/张。生成视频请用 [Muse video 2.0](video-doubao.md#muse-video-20)。
+`muse-image-2.0` 用于生成静态图。生成视频请用 [Muse video 2.0](video-doubao.md#muse-video-20)。
 
 `size` 可选 `1K`、`2K`、`4K`，`aspect_ratio` 可选 `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9`。
 

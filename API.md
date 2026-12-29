@@ -2,20 +2,13 @@
 
 # 心宝 API 接入参考
 
-版本 `v0.6.0` · `2026-12-29` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
+版本 `v0.6.1` · `2026-12-29` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
 
 ## 最近更新（Changelog）
 
-### 新增
+### 接入指南
 
-- [Midjourney](#async-openai-image-tasks-midjourney) 和 [Muse image 2.0](#async-openai-image-tasks-muse-image-20) 接入异步生图。Midjourney 支持版本选择、手动参数和多张候选图。
-- [Muse video 2.0](#video-doubao-muse-video-20) 提供按秒和按次两条 720p 路由。图片、视频、音频参考合计最多 10 项。
-
-### 迁移与计价
-
-- [可灵 4.5 预览](#video-doubao-可灵-45-预览) 改用 480p 或 1080p 按秒路由，最多直传 9 张有序原图。旧按次 ID 仅用于历史任务。
-- [Seedream 5.5 Office](#async-openai-image-tasks-固定比例) 最低档改传 `1.5K`。MiniMax H3V 的 `-2k` 路由改传 `1080p`。普通 Wan3.0 的 1080p 档移除 `3:4`。[视频选型](#video-generation-模型与输入)
-- [官方 SD2.6Flash](#video-generation-全能视频-sd) 每输出秒 15.6 积分，含参考视频时为 22.8 积分。[SD2.6flash 特价按秒版](#video-generation-sd-特价) 的模型 ID 仍为 `ty25-seedanceflash-2.5-720p`。
+- 精简模型表和请求示例说明，方便按[图片尺寸与比例](#image-models-模型与输出参数)或[视频时长与参考素材上限](#video-generation-模型与输入)选择模型。
 
 ## 目录
 
@@ -199,7 +192,7 @@ Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image、Seedr
 | `gpt-image-2.6-sunburst-oai` | 全能图片G2.6 S OAI | `size`，`quality: low / medium / high` |
 | `gpt-image-2.6-sunburst-max-oai` | 全能图片G2.6 S OAI | `size`，`quality: xhigh / max` |
 | `doubao-seedream-5-0` | Seedream 5.0 | `size: 2k / 4k`，小写 |
-| `seedream-5.5` | Seedream 5.5 | 三款中最便宜，固定比例，仅 `2K` |
+| `seedream-5.5` | Seedream 5.5 | 固定比例，仅 `2K` |
 | `seedream-5.5-office` | Seedream 5.5 Office | 固定比例，可选 `1.5K`、`2K`、`3K` |
 | `seedream-5.5-office-size` | Seedream 5.5 Office Size | 自由比例，指定宽高，无 `3K` 档 |
 | `mj_fast_imagine` | [Midjourney](#async-openai-image-tasks-midjourney) | `size` 传比例，`quality` 传 `sd` 或 `hd`，可返回多张候选图 |
@@ -252,11 +245,11 @@ Gemini 把模型 ID 写入[请求路径](#async-image-tasks)。GPT Image、Seedr
 
 #### Seedream 5.5 怎么选
 
-| 需求 | 请求 `model` | `size` | `aspect_ratio` | 参考积分/张 |
-| --- | --- | --- | --- | ---: |
-| 常规 2K，三款中最便宜 | [`seedream-5.5`](#async-openai-image-tasks-seedream-55) | `2K` | 固定比例 | 12 |
-| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](#async-openai-image-tasks-固定比例) | `1.5K`、`2K`、`3K` | 固定比例 | 1.5K、2K 为 14.4，3K 为 21 |
-| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](#async-openai-image-tasks-自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 | 14.4 |
+| 需求 | 请求 `model` | `size` | `aspect_ratio` |
+| --- | --- | --- | --- |
+| 常规 2K | [`seedream-5.5`](#async-openai-image-tasks-seedream-55) | `2K` | 固定比例 |
+| 需要 1.5K 或 3K 预设 | [`seedream-5.5-office`](#async-openai-image-tasks-固定比例) | `1.5K`、`2K`、`3K` | 固定比例 |
+| 自由比例、长图或指定宽高 | [`seedream-5.5-office-size`](#async-openai-image-tasks-自定义尺寸) | `宽x高`，无 `3K` 档 | 省略 |
 
 普通版和 Office 用 `aspect_ratio` 指定比例，Office Size 用 `size` 指定宽高。[三款模型的提示词与请求示例](#async-openai-image-tasks-seedream-55)
 
@@ -270,7 +263,7 @@ Office 和 Office Size 的提示词去掉首尾空白后限 1 至 5,000 个字�
 
 需要 `3K` 横图时，用 Office 传 `size: "3K"` 和 `aspect_ratio: "16:9"`。需要精确的 `3840x2160` 时，用 Office Size 传 `size: "3840x2160"`。
 
-自定义尺寸统一按每张 14.4 积分估算。单边、总像素和宽高比限制见 [Office Size 支持范围](#async-openai-image-tasks-自定义尺寸)。
+单边、总像素和宽高比限制见 [Office Size 支持范围](#async-openai-image-tasks-自定义尺寸)。
 
 <a name="async-image-tasks"></a>
 
@@ -397,7 +390,7 @@ POST /v1/images/generations
 
 ### Seedream 通用字段
 
-常规 2K 选最便宜的 `seedream-5.5`。固定比例需要 3K 选 `seedream-5.5-office`。自由比例选 `seedream-5.5-office-size`，无 3K 档。详见[三款 5.5 的参数和参考积分](#image-models-seedream-55-怎么选)。
+常规 2K 选 `seedream-5.5`。固定比例需要 1.5K 或 3K 选 `seedream-5.5-office`。自定义宽高选 `seedream-5.5-office-size`。详见[三款 5.5 的参数对比](#image-models-seedream-55-怎么选)。
 
 每次生成一张。传非空 `prompt`、`response_format: "url"`、`n: 1` 和 `watermark: false`，省略 `quality`。参考图用 `image` 数组，最多 6 个公网 HTTP(S) URL。单张也用数组，文生图省略 `image`。
 
@@ -494,7 +487,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ### Midjourney
 
-`mj_fast_imagine` 的参考价为 30 积分/次。一次请求可返回多张候选图。
+`mj_fast_imagine` 一次请求可返回多张候选图。
 
 `size` 填两个正整数构成的宽高比，如 `3:2` 或 `85:110`。`quality` 决定清晰度和比例范围，边界值均有效。
 
@@ -524,7 +517,7 @@ Office 和 Office Size 的 `prompt` 只写画面描述或编辑指令。两种�
 
 ### Muse image 2.0
 
-`muse-image-2.0` 用于生成静态图，参考价为 9 积分/张。生成视频请用 [Muse video 2.0](#video-doubao-muse-video-20)。
+`muse-image-2.0` 用于生成静态图。生成视频请用 [Muse video 2.0](#video-doubao-muse-video-20)。
 
 `size` 可选 `1K`、`2K`、`4K`，`aspect_ratio` 可选 `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9`。
 
@@ -634,33 +627,33 @@ Midjourney 一次请求可能返回多张候选图。按顺序保留全部有效
 
 表中参考素材数量依次为图片、视频、音频和合计上限。
 
-| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 参考积分/输出秒 |
-| --- | --- | --- | --- | --- | --- |
-| 全能官SD2Mini | `ty-sdmini-2.0-office-480p` / `ty-sdmini-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 | 9.6 / 15 |
-| 全能官SD2Fast | `ty-sdfast-2.0-office-480p` / `ty-sdfast-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 | 15 / 24 |
-| 全能官SD2.5 | `ty25-sd-2.5-office-480p` / `ty25-sd-2.5-office-720p` | `480p` / `720p` | 5–30 | 30 / 10 / 10 / 50 | 24 / 39 |
-| 全能官SD2.5Flash | `ty25-sdflash-2.5-office-720p` | `720p` | 5–30 | 无视频 30 / 0 / 10 / 40，有视频 10 / 5 / 5 / 20 | 33 |
-| 全能官SD2.6 | `ty25-sd-2.6-office-720p` | `720p` | 5–30 | 30 / 10 / 10 / 50 | 39，含参考视频时为 57 |
-| 全能官SD2.6Flash | `ty25-sdflash-2.6-office-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 15.6，含参考视频时为 22.8 |
+| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 |
+| --- | --- | --- | --- | --- |
+| 全能官SD2Mini | `ty-sdmini-2.0-office-480p` / `ty-sdmini-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 |
+| 全能官SD2Fast | `ty-sdfast-2.0-office-480p` / `ty-sdfast-2.0-office-720p` | `480p` / `720p` | 5–15 | 9 / 3 / 3 / 15 |
+| 全能官SD2.5 | `ty25-sd-2.5-office-480p` / `ty25-sd-2.5-office-720p` | `480p` / `720p` | 5–30 | 30 / 10 / 10 / 50 |
+| 全能官SD2.5Flash | `ty25-sdflash-2.5-office-720p` | `720p` | 5–30 | 无视频 30 / 0 / 10 / 40，有视频 10 / 5 / 5 / 20 |
+| 全能官SD2.6 | `ty25-sd-2.6-office-720p` | `720p` | 5–30 | 30 / 10 / 10 / 50 |
+| 全能官SD2.6Flash | `ty25-sdflash-2.6-office-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 |
 
-双分辨率模型的单价按表内分辨率顺序列出，含参考视频时仍按输出秒数计费。参考视频单段至少 2 秒。SD2Mini 和 SD2Fast 的单段及累计上限均为 15 秒，其他官方 SD 均为 30 秒。[请求示例](#video-doubao-全能视频-sd-示例)
+参考视频单段至少 2 秒。SD2Mini 和 SD2Fast 的单段及累计上限均为 15 秒，其他官方 SD 均为 30 秒。[请求示例](#video-doubao-全能视频-sd-示例)
 
 <a name="video-generation-sd-特价"></a>
 
 #### SD 特价
 
-| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 | 参考单价 |
-| --- | --- | --- | --- | --- | --- |
-| SD2.6pro特价(图音版) | `ty25a-seedance-2.6-720p` | `720p` | 5–30 | 10 / 5（依渠道） / 5 / 20 | 33 积分/输出秒 |
-| SD2.6flash特价 | `ty25-seedanceflash-2.5-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 27 积分/秒 |
-| SD2.5pro特价 | `ty25-seedance-2.5-480p` / `ty25-seedance-2.5-720p` / `ty25-seedance-2.5-1080p` | `480p` / `720p` / `1080p` | 5–30 | 10 / 5 / 5 / 20 | 480p 和 720p 为 33 积分/秒，1080p 为 48 积分/秒 |
-| SD2.6flash特价(次) | `ty25-seedanceflashc-2.6-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 330 积分/次 |
-| SD2.6pro特价(次) | `ty25-sd26proc-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 450 积分/次 |
-| SD2.5pro特价(次) | `ty25-sd25proc-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 | 420 积分/次 |
-| SD2.0pro特价(图文·次) | `ty-sd2pro2c` | `720p` | 5–15 | 9 / 0 / 0 / 9 | 120 积分/次 |
-| SD2.0pro特价(次) | `ty-sd2proc` | `720p` | 5–15 | 9 / 3 / 3 / 15 | 330 积分/次 |
+| 模型名称 | API `model` | 分辨率 | 输出秒数 | 图 / 视频 / 音频 / 合计 |
+| --- | --- | --- | --- | --- |
+| SD2.6pro特价(图音版) | `ty25a-seedance-2.6-720p` | `720p` | 5–30 | 10 / 5（依渠道） / 5 / 20 |
+| SD2.6flash特价 | `ty25-seedanceflash-2.5-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 |
+| SD2.5pro特价 | `ty25-seedance-2.5-480p` / `ty25-seedance-2.5-720p` / `ty25-seedance-2.5-1080p` | `480p` / `720p` / `1080p` | 5–30 | 10 / 5 / 5 / 20 |
+| SD2.6flash特价(次) | `ty25-seedanceflashc-2.6-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 |
+| SD2.6pro特价(次) | `ty25-sd26proc-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 |
+| SD2.5pro特价(次) | `ty25-sd25proc-720p` | `720p` | 5–30 | 10 / 5 / 5 / 20 |
+| SD2.0pro特价(图文·次) | `ty-sd2pro2c` | `720p` | 5–15 | 9 / 0 / 0 / 9 |
+| SD2.0pro特价(次) | `ty-sd2proc` | `720p` | 5–15 | 9 / 3 / 3 / 15 |
 
-SD2.6flash 特价按秒版的请求 ID 为 `ty25-seedanceflash-2.5-720p`，保留其中的 `2.5`。SD2.6pro 特价图音版对 `reference_videos` 的支持因渠道而异。若接口拒绝参考视频，请确认素材要求或改用支持视频参考的模型。
+SD2.6pro 特价图音版对 `reference_videos` 的支持因渠道而异。若接口拒绝参考视频，请确认素材要求或改用支持视频参考的模型。
 
 `ty25-sd25proc-720p` 和 `ty25-sd26proc-720p` 支持纯文生和全部六种常用比例。参考视频单段至少 2 秒，`ty-sd2proc` 的单段及累计上限均为 15 秒，其余支持视频参考的 SD 特价路由均为 30 秒。
 
@@ -687,7 +680,7 @@ SD2.6flash 特价按秒版的请求 ID 为 `ty25-seedanceflash-2.5-720p`，保�
 
 #### 旧模型迁移
 
-- 可灵 4.5 旧按次 ID `ty25-kl4.5c-480p` 仅供历史任务识别。新请求按分辨率改用[可灵 4.5 按秒模型](#video-doubao-可灵-45-预览)。已受理任务继续用原任务 ID 查询。
+- 可灵 4.5 旧 ID `ty25-kl4.5c-480p` 仅供历史任务识别。新请求按分辨率选择[可灵 4.5 模型](#video-doubao-可灵-45-预览)。已受理任务继续用原任务 ID 查询。
 - 原先使用 `ty25-seedanceflash-2.5-480p` 或 `ty-sd2fastc` 的集成，请按分辨率和参考素材要求从 [SD 模型表](#video-generation-模型与输入)选择替代 ID。`ty-sd2proc` 现用 `720p`。
 - Magi-2 的 `ty-magi2c-720p` 和 `ty-magi2c-1080p` 用于识别历史任务。
 
@@ -768,9 +761,9 @@ Seed Audio 1.5 返回音轨，优先读取 `audio_url`。签名链接和兼容�
 
 参考数组只传公网 HTTP(S) URL，保持各类素材的原顺序。按模型表选择支持的素材，省略空数组。纯文生省略全部参考字段。
 
-MiniMax H3 图音版 `ty-minimaxh3` 仍传 `resolution: "2K"`。H3V 全参版的 `tyh3-minimaxh3v-2k` 保留原 ID，`resolution` 从 `"2K"` 改为 `"1080p"`。`tyh3-minimaxh3v-768p` 仍传 `"768p"`。
+MiniMax H3 图音版 `ty-minimaxh3` 传 `resolution: "2K"`。H3V 全参版的 `tyh3-minimaxh3v-2k` 传 `"1080p"`，`tyh3-minimaxh3v-768p` 传 `"768p"`。
 
-O Flash1.2 的 4K 请求使用 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 仍传 `"720p"` / `"1080p"`。
+O Flash1.2 的 4K 请求使用 `model: "tyom-gemini-omni-1.2-flash-4k"`、`resolution: "4K"`。Wan VIP 使用 `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p`，`resolution` 分别传 `"720p"` / `"1080p"`。
 
 O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` 或 `"9:16"`。H3V 有参考视频时，要求 `ceil(参考视频秒数) + duration ≤ 25`。H3V 的片段时长需在提交前取得，不随请求体发送。
 
@@ -816,7 +809,7 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 #### Wan3.0 速刷
 
-两档参考单价均为 90 积分/次。`tyw3-wan3c2-480p` 支持 4–22 秒，`tyw3-wan3c2-720p` 支持 4–10 秒。每次最多 10 张图、1 段视频、5 段音频，合计 16 项。参考视频和音频单段均为 2–15 秒，两类素材各自累计最多 15 秒。
+`tyw3-wan3c2-480p` 支持 4–22 秒，`tyw3-wan3c2-720p` 支持 4–10 秒。每次最多 10 张图、1 段视频、5 段音频，合计 16 项。参考视频和音频单段均为 2–15 秒，两类素材各自累计最多 15 秒。
 
 ```json
 {
@@ -834,7 +827,7 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 #### 可灵 4.5 预览
 
-`ty25-kl4.5-480p` 和 `ty25-kl4.5-1080p` 均支持 4–45 秒，参考单价分别为 15 和 30 积分/输出秒。
+`ty25-kl4.5-480p` 和 `ty25-kl4.5-1080p` 均支持 4–45 秒。
 
 用 `aspect_ratio` 指定视频画幅。`reference_image_urls` 最多传 9 张参考图，每张图对应一个 URL。提示词中的 `[@1]`、`[@2]` 按数组顺序指代图片。纯文生省略图片数组。两档都省略 `audio`、`reference_videos` 和 `reference_audios`。
 
@@ -855,10 +848,10 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 两条路由均传 `resolution: "720p"`，`aspect_ratio` 可选 `16:9`、`9:16`、`1:1`、`4:3` 或 `3:4`。可传音频参考 `reference_audios`，省略生成声音的开关 `audio`。
 
-| `model` | 输出时长 | 参考单价 |
-| --- | --- | --- |
-| `tymu-muse2-video-720p` | 4–60 秒 | 10.8 积分/输出秒 |
-| `tymu-muse2c-video-720p` | 4–30 秒 | 120 积分/次 |
+| `model` | 输出时长 |
+| --- | --- |
+| `tymu-muse2-video-720p` | 4–60 秒 |
+| `tymu-muse2c-video-720p` | 4–30 秒 |
 
 每次最多 10 张图、5 段视频、5 段音频，三类合计最多 10 项。例如传入 1 段视频和 1 段音频后，还能传 8 张图。每段时长须大于 0，视频累计最多 60 秒，音频累计最多 30 秒，分别计算，与输出时长无关。
 
@@ -881,13 +874,13 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 
 三个版本都用 `unified` 格式。特价 `480p` 支持 4–40 秒，其他档位支持 5–45 秒。按 `resolution` 选择完整请求 ID。[模型表](#video-generation-其他视频与音频模型)
 
-| 版本 | 分辨率 | 图片 | 视频 | 音频 | 合计 | 计费单位 |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| 全参版 | `480p`、`720p`、`1080p` | 50 | 10 | 10 | 70 | 输出秒数 |
-| 图音版 | `720p`、`1080p` | 50 | 0 | 10 | 60 | 输出秒数 |
-| 特价版 | `480p`、`720p` | 50 | 10 | 10 | 70 | 次 |
+| 版本 | 分辨率 | 图片 | 视频 | 音频 | 合计 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 全参版 | `480p`、`720p`、`1080p` | 50 | 10 | 10 | 70 |
+| 图音版 | `720p`、`1080p` | 50 | 0 | 10 | 60 |
+| 特价版 | `480p`、`720p` | 50 | 10 | 10 | 70 |
 
-参考视频每段 2 至 30 秒，共计最多 30 秒。全参按秒版的参考视频总长还需在 `duration + 0.5` 秒以内。参考音频每段 2 至 45 秒，共计最多 45 秒。两类素材分别累计，请求只传素材 URL。
+参考视频每段 2 至 30 秒，共计最多 30 秒。全参版的参考视频总长还需在 `duration + 0.5` 秒以内。参考音频每段 2 至 45 秒，共计最多 45 秒。两类素材分别累计，请求只传素材 URL。
 
 <a name="video-doubao-happywan-全参版与特价版"></a>
 
@@ -1088,7 +1081,7 @@ curl -fsSL "$AUDIO_URL" -o result.audio
 | 场景 | 处理方式 |
 | --- | --- |
 | 创建返回 `400` 或 `422`，明确为参数错误 | 核对模式、素材数量、编号和时长，修正后提交。 |
-| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复生成和扣费。 |
+| 创建时断连、超时，或收到 `502`、`504`、`524`，且没有 ID | 保存提交时间和错误信息。核对任务记录后再决定是否重提，避免重复创建任务。 |
 | 已取得 ID，查询时断连、超时或遇到临时服务器错误 | 逐步延长查询间隔，只重试该 ID 的 GET 请求。 |
 | 收到 `401` 或 `403` | 核对令牌和模型访问权限。有 ID 时恢复权限后继续查询。 |
 | 任务进入 `failed` | 停止轮询，保留错误信息和任务 ID 供排查。 |

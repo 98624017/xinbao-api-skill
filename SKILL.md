@@ -14,14 +14,14 @@ description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、�
 | 能力 | 参考 |
 | --- | --- |
 | 聊天、图片理解、视频理解 | [multimodal-chat.md](references/multimodal-chat.md) |
-| 生图模型、质量、尺寸、Seedream 5.5 选型与积分 | [image-models.md](references/image-models.md) |
+| 生图模型、质量、尺寸与 Seedream 5.5 选型 | [image-models.md](references/image-models.md) |
 | Gemini 异步生图与高清放大 | [async-image-tasks.md](references/async-image-tasks.md) |
 | GPT Image、Seedream 请求 | [async-openai-image-tasks.md](references/async-openai-image-tasks.md) |
 | Midjourney（MJ）版本、比例与多图结果 | [Midjourney](references/async-openai-image-tasks.md#midjourney) |
-| Muse 2.0 生图或视频 | [生图](references/async-openai-image-tasks.md#muse-image-20) · [视频按秒或按次](references/video-doubao.md#muse-video-20) |
+| Muse 2.0 生图或视频 | [生图](references/async-openai-image-tasks.md#muse-image-20) · [视频](references/video-doubao.md#muse-video-20) |
 | 生图任务提交响应、查询与结果 | [async-tasks.md](references/async-tasks.md) |
-| 视频选型、计费与任务查询 | [视频模型表](references/video-generation.md#模型与输入) |
-| 可灵 4.5 多图参考与旧按次模型迁移 | [现行请求](references/video-doubao.md#可灵-45-预览) · [旧 ID](references/video-generation.md#旧模型迁移) |
+| 视频选型与任务查询 | [视频模型表](references/video-generation.md#模型与输入) |
+| 可灵 4.5 多图参考与旧模型迁移 | [现行请求](references/video-doubao.md#可灵-45-预览) · [旧 ID](references/video-generation.md#旧模型迁移) |
 | 视频请求、参考素材限制与示例 | [视频请求字段](references/video-doubao.md#unified) |
 | 旧 S2、全能图片2 lite 迁移 | [旧 S2](references/video-generation.md#旧-s2-迁移) · [全能图片2 lite](references/image-models.md#全能图片2-lite-迁移) |
 | Seed Audio 1.5 配音、音效、作曲与音轨解析 | [五种音频模式](references/video-doubao.md#视频配音) |
@@ -31,7 +31,7 @@ description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、�
 
 ## Seedream 5.5 怎么选
 
-- 常规 2K 选 `seedream-5.5`，三款中最便宜。
+- 常规 2K 选 `seedream-5.5`。
 - 固定比例需要 1.5K 或 3K 时选 `seedream-5.5-office`。支持 1.5K、2K、3K，传档位和 `aspect_ratio`。
 - 自由比例或指定宽高选 `seedream-5.5-office-size`，无 3K 档。传 `size: "宽x高"`，省略 `aspect_ratio`。见 [Office Size 支持范围](references/async-openai-image-tasks.md#自定义尺寸)。
 

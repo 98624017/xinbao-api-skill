@@ -4,7 +4,7 @@
 
 - 开发者可阅读[在线文档](https://doc.xinbao-ai.com/)或单文件 [API.md](API.md)。
 - Agent 从 [SKILL.md](SKILL.md) 按能力读取参考页。
-- 程序可读取[模型索引](references/models.json)。各接口组的 `base` 对应[接入入口](references/quickstart.md)中的地址，`path` 为提交路径，`models` 的键是实际请求 ID。`legacy: true` 标记旧集成使用的 ID。部分模型还列出参数限制和参考积分。提交参考视频时如有 `referenceVideoCredits`，按此单价乘以输出秒数。
+- 程序可读取[模型索引](references/models.json)。各接口组的 `base` 对应[接入入口](references/quickstart.md)中的地址，`path` 为提交路径，`models` 的键是实际请求 ID。`legacy: true` 标记旧集成使用的 ID。
 
 ## 安装与更新
 
@@ -23,11 +23,11 @@ npx skills update xinbao-api
 
 | 需求 | 模型 ID | 尺寸 |
 | --- | --- | --- |
-| 常规生图，三款中最便宜 | `seedream-5.5` | 固定比例，2K |
+| 常规生图 | `seedream-5.5` | 固定比例，2K |
 | 需要 1.5K 或 3K | `seedream-5.5-office` | 固定比例，1.5K、2K、3K |
 | 自由比例或指定宽高 | `seedream-5.5-office-size` | 自定义像素，无 3K 档 |
 
-固定比例用 `aspect_ratio`，自定义宽高用 `size`。[尺寸限制与参考积分](references/image-models.md#seedream-55-怎么选) · [请求示例](references/async-openai-image-tasks.md#seedream-55)
+固定比例用 `aspect_ratio`，自定义宽高用 `size`。[尺寸限制](references/image-models.md#seedream-55-怎么选) · [请求示例](references/async-openai-image-tasks.md#seedream-55)
 
 ## curl 示例
 
