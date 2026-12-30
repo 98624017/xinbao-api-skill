@@ -31,6 +31,7 @@ Commands:
   kling-video                 (可灵 4.5 预览, 1080p)
   muse-video                  (Muse video 2.0, 720p, 4–60 秒)
   muse-per-call-video         (Muse video 2.0, 720p, 4–30 秒)
+  magi-2-5-video              (Magi-2.5, 1080p, 5–30 秒)
   wan-video                   (Wan3.0)
   happywan-video              (HappyWan 全参版, 480p)
   happywan-image-audio-video  (HappyWan 图音版, 720p)
@@ -46,13 +47,13 @@ EOF
 
 case "${1:---help}" in
   -h|--help) usage; exit 0 ;;
-  magi-video) printf 'magi-video 示例已停用。请用 --help 查看可选的视频命令。\n' >&2; exit 2 ;;
+  magi-video) printf '旧 Magi-2 示例已停用。使用 Magi-2.5 请运行 magi-2-5-video。\n' >&2; exit 2 ;;
   chat|async-image-submit|async-nb3-submit|async-nb3-vip-submit|async-gpt-image-submit|async-gpt-image-oai-submit|\
   async-mj-submit|async-muse-image-submit|\
   async-sunburst-image-submit|async-seedream-submit|async-seedream-5-5-submit|\
   async-seedream-5-5-office-submit|async-seedream-5-5-office-size-submit|\
   async-image-poll|async-image-batch-get|seedance-office-video|seedance-video|sd-video|minimax-video|\
-  minimax-h3v-video|kling-video|muse-video|muse-per-call-video|\
+  minimax-h3v-video|kling-video|muse-video|muse-per-call-video|magi-2-5-video|\
   wan-video|happywan-video|happywan-image-audio-video|happywan-special-video|omni-video|video-poll|comfyui) ;;
   *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
@@ -289,7 +290,7 @@ seedance_video_create() {
     }'
 }
 
-sd_video_create() {
+product_video_create() {
   local model="$1"
   curl -sS "${MAIN_BASE}/v1/videos" \
     -H "$(auth_header)" \
@@ -412,13 +413,14 @@ case "${1:-}" in
     printf '%s\n' 'seedance-video 是兼容命令。请按 API.md 的旧 S2 迁移表选择官方 SD 路由。' >&2
     seedance_video_create
     ;;
-  seedance-office-video) sd_video_create ty25-sd-2.5-office-720p ;;
-  sd-video) sd_video_create ty25-seedance-2.5-480p ;;
+  seedance-office-video) product_video_create ty25-sd-2.5-office-720p ;;
+  sd-video) product_video_create ty25-seedance-2.5-480p ;;
   minimax-video) text_video_create ty-minimaxh3 2K ;;
   minimax-h3v-video) text_video_create tyh3-minimaxh3v-2k 1080p ;;
   kling-video) text_video_create ty25-kl4.5-1080p 1080p ;;
   muse-video) text_video_create tymu-muse2-video-720p 720p ;;
   muse-per-call-video) text_video_create tymu-muse2c-video-720p 720p ;;
+  magi-2-5-video) product_video_create ty25-magi-2.5c-1080p ;;
   wan-video) wan_video_create ;;
   happywan-video) happywan_video_create tyw3-wan4.0-480p ;;
   happywan-image-audio-video) happywan_video_create tyw3a-wan4.0-720p ;;

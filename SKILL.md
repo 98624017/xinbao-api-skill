@@ -1,6 +1,6 @@
 ---
 name: xinbao-api
-description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、异步生图（Gemini、GPT Image、Seedream 5.5 Office 自定义尺寸、Midjourney、Muse）、高清放大、视频生成（全能视频 SD、SD 特价、Wan、可灵、Muse）、Seed Audio 配音与作曲、ComfyUI 和 PSD 分层。
+description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、异步生图（Gemini、GPT Image、Seedream 5.5 Office 自定义尺寸、Midjourney、Muse）、高清放大、视频生成（全能视频 SD、SD 特价、Wan、可灵、Muse、Magi-2.5）、Seed Audio 配音与作曲、ComfyUI 和 PSD 分层。
 ---
 
 # Xinbao API
@@ -22,6 +22,7 @@ description: 调用心宝 Xinbao API 的接入参考，涵盖多模态聊天、�
 | 生图任务提交响应、查询与结果 | [async-tasks.md](references/async-tasks.md) |
 | 视频选型与任务查询 | [视频模型表](references/video-generation.md#模型与输入) |
 | 可灵 4.5 多图参考与旧模型迁移 | [现行请求](references/video-doubao.md#可灵-45-预览) · [旧 ID](references/video-generation.md#旧模型迁移) |
+| Magi-2.5 视频生成 | [请求示例与参考素材限制](references/video-doubao.md#magi-25) |
 | 视频请求、参考素材限制与示例 | [视频请求字段](references/video-doubao.md#unified) |
 | 旧 S2、全能图片2 lite 迁移 | [旧 S2](references/video-generation.md#旧-s2-迁移) · [全能图片2 lite](references/image-models.md#全能图片2-lite-迁移) |
 | Seed Audio 1.5 配音、音效、作曲与音轨解析 | [五种音频模式](references/video-doubao.md#视频配音) |

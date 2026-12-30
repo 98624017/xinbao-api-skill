@@ -42,6 +42,7 @@ bash scripts/xinbao_curl_examples.sh async-seedream-5-5-office-submit       # �
 bash scripts/xinbao_curl_examples.sh async-seedream-5-5-office-size-submit  # 自定义 750x8000
 bash scripts/xinbao_curl_examples.sh seedance-office-video
 bash scripts/xinbao_curl_examples.sh muse-video
+bash scripts/xinbao_curl_examples.sh magi-2-5-video
 bash scripts/xinbao_curl_examples.sh kling-video
 bash scripts/xinbao_curl_examples.sh happywan-video
 bash scripts/xinbao_curl_examples.sh async-image-batch-get img_a img_b

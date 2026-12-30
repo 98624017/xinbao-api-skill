@@ -53,6 +53,7 @@ SD2.6pro 特价图音版对 `reference_videos` 的支持因渠道而异。若接
 | `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | Minimax H3(全参·次) | `768p` / `1080p` | 文本、图、最多 1 段视频、音频参考 | [unified](video-doubao.md#unified) |
 | `ty25-kl4.5-480p` / `ty25-kl4.5-1080p` | 可灵4.5预览(图文) | `480p` / `1080p` | 文本、最多 9 张有序原图 | [可灵 4.5 预览](video-doubao.md#可灵-45-预览) |
 | `tymu-muse2-video-720p` / `tymu-muse2c-video-720p` | Muse video 2.0 / Muse video 2.0(次) | `720p` | 文本、图、视频、音频参考，合计最多 10 项 | [Muse video 2.0](video-doubao.md#muse-video-20) |
+| `ty25-magi-2.5c-1080p` | Magi-2.5(次) | `1080p` | 文本、图、视频、音频参考，合计最多 70 项 | [Magi-2.5](video-doubao.md#magi-25) |
 | `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 | `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](video-doubao.md#unified) |
 | `tyw3-wan3c2-480p` / `tyw3-wan3c2-720p` | Wan3.0速刷(次) | `480p` / `720p` | 文本、图、最多 1 段视频、音频参考 | [Wan3.0 速刷](video-doubao.md#wan30-速刷) |

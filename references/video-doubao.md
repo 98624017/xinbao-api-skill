@@ -112,6 +112,26 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
 }
 ```
 
+### Magi-2.5
+
+`ty25-magi-2.5c-1080p` 仅支持 `resolution: "1080p"`。`duration` 填 5–30 的整数，单位为秒。`aspect_ratio` 可选 `21:9`、`16:9`、`4:3`、`1:1`、`3:4` 或 `9:16`。用布尔值 `audio` 控制是否生成声音。
+
+每次最多传 50 张图片、10 段视频和 10 段音频，合计最多 70 项。视频和音频每段均为 2–30 秒，两类素材分别累计，各自最多 30 秒。例如生成 5 秒视频时，也可以同时传入 30 秒参考视频和 30 秒参考音频。
+
+```json
+{
+  "model": "ty25-magi-2.5c-1080p",
+  "prompt": "保留参考图中咖啡壶的外观，沿用参考视频的运镜，按参考音频的节奏展示冲煮过程。",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "reference_image_urls": ["https://example.com/pot.jpg"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/sound.mp3"],
+  "audio": true
+}
+```
+
 ### HappyWan
 
 三个版本都用 `unified` 格式。特价 `480p` 支持 4–40 秒，其他档位支持 5–45 秒。按 `resolution` 选择完整请求 ID。[模型表](video-generation.md#其他视频与音频模型)

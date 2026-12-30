@@ -2,9 +2,13 @@
 
 # 心宝 API 接入参考
 
-版本 `v0.6.1` · `2026-12-29` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
+版本 `v0.6.1` · `2026-12-30` · [Skill (skills.sh)](https://skills.sh/98624017/xinbao-api-skill/xinbao-api)
 
 ## 最近更新（Changelog）
+
+### 新增
+
+- [Magi-2.5](#video-doubao-magi-25) 支持生成 5–30 秒的 1080p 视频，可同时使用图片、视频和音频参考。
 
 ### 接入指南
 
@@ -668,6 +672,7 @@ SD2.6pro 特价图音版对 `reference_videos` 的支持因渠道而异。若接
 | `tyh3-minimaxh3v-768p` / `tyh3-minimaxh3v-2k` | Minimax H3(全参·次) | `768p` / `1080p` | 文本、图、最多 1 段视频、音频参考 | [unified](#video-doubao-unified) |
 | `ty25-kl4.5-480p` / `ty25-kl4.5-1080p` | 可灵4.5预览(图文) | `480p` / `1080p` | 文本、最多 9 张有序原图 | [可灵 4.5 预览](#video-doubao-可灵-45-预览) |
 | `tymu-muse2-video-720p` / `tymu-muse2c-video-720p` | Muse video 2.0 / Muse video 2.0(次) | `720p` | 文本、图、视频、音频参考，合计最多 10 项 | [Muse video 2.0](#video-doubao-muse-video-20) |
+| `ty25-magi-2.5c-1080p` | Magi-2.5(次) | `1080p` | 文本、图、视频、音频参考，合计最多 70 项 | [Magi-2.5](#video-doubao-magi-25) |
 | `tyw3-wan3.0-720p` / `tyw3-wan3.0-1080p` / `tyw3-wan3.0vip-720p` / `tyw3-wan3.0vip-1080p` | Wan3.0 | `720p` / `1080p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3c-720p` | Wan3.0特价(次) | `720p` | 文本、图、视频、音频参考 | [unified](#video-doubao-unified) |
 | `tyw3-wan3c2-480p` / `tyw3-wan3c2-720p` | Wan3.0速刷(次) | `480p` / `720p` | 文本、图、最多 1 段视频、音频参考 | [Wan3.0 速刷](#video-doubao-wan30-速刷) |
@@ -865,6 +870,28 @@ O Flash1.2 的 `duration` 为 3 至 15 的整数，`aspect_ratio` 为 `"16:9"` �
   "reference_image_urls": ["https://example.com/cup.jpg"],
   "reference_videos": ["https://example.com/motion.mp4"],
   "reference_audios": ["https://example.com/sound.mp3"]
+}
+```
+
+<a name="video-doubao-magi-25"></a>
+
+#### Magi-2.5
+
+`ty25-magi-2.5c-1080p` 仅支持 `resolution: "1080p"`。`duration` 填 5–30 的整数，单位为秒。`aspect_ratio` 可选 `21:9`、`16:9`、`4:3`、`1:1`、`3:4` 或 `9:16`。用布尔值 `audio` 控制是否生成声音。
+
+每次最多传 50 张图片、10 段视频和 10 段音频，合计最多 70 项。视频和音频每段均为 2–30 秒，两类素材分别累计，各自最多 30 秒。例如生成 5 秒视频时，也可以同时传入 30 秒参考视频和 30 秒参考音频。
+
+```json
+{
+  "model": "ty25-magi-2.5c-1080p",
+  "prompt": "保留参考图中咖啡壶的外观，沿用参考视频的运镜，按参考音频的节奏展示冲煮过程。",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "reference_image_urls": ["https://example.com/pot.jpg"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/sound.mp3"],
+  "audio": true
 }
 ```
 
